@@ -1,4 +1,3 @@
-
 const express = require("express");
 const router = express.Router();
 
@@ -48,7 +47,18 @@ router.patch(
 );
 
 
-router.patch("/:id/evidence", protect, authorize("control_room"), attachEvidence);
+router.patch(
+  "/:id/verify",
+  protect,
+  authorize("control_room"),
+  (req, res, next) => {
+    console.log("CONTROL ROOM VERIFY ROUTE HIT");
+    console.log("Request ID:", req.params.id);
+    console.log("Status:", req.body.status);
+    next();
+  },
+  verifyRequest
+);
 
 // NGO routes
 router.get(
@@ -72,4 +82,3 @@ router.patch(
   acceptRequestForNGO
 );
 module.exports = router;
-

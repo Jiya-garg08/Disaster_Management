@@ -1,6 +1,12 @@
 const Request = require("../models/Request");
 const User = require("../models/user");
-const { sendTrackingUpdateEmail } = require("../services/emailService");
+const NGO = require("../models/NGO");
+
+const {
+    sendTrackingUpdateEmail,
+    sendNearbyRequestNotification
+} = require("../services/emailService");
+
 
 exports.createRequest = async (req, res) => {
   try {
@@ -276,51 +282,240 @@ exports.getAllRequests = async (req, res) => {
   }
 };
 
-
 exports.verifyRequest = async (req, res) => {
-  try {
-    const { status } = req.body;
+  console.log("VERIFY REQUEST FUNCTION CALLED");
 
-    if (!["verified", "rejected"].includes(status)) {
-      return res.status(400).json({
-        success: false,
-        message: "Status must be either verified or rejected."
-      });
+    try {
+        const { status } = req.body;
+
+        if (!["verified", "rejected"].includes(status)) {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid verification status."
+            });
+        }
+
+        const request = await Request.findById(req.params.id)
+            .populate("individual", "name email");
+
+        if (!request) {
+            return res.status(404).json({
+                success: false,
+                message: "Emergency request not found."
+            });
+        }
+
+        if (request.verificationStatus !== "pending") {
+            return res.status(409).json({
+                success: false,
+                message: "This request has already been reviewed."
+            });
+        }
+
+        // STEP 1: Save Control Room decision
+        request.verificationStatus = status;
+        await request.save();
+
+        // STEP 2: Rejected requests never notify NGOs
+        if (status === "rejected") {
+            return res.status(200).json({
+                success: true,
+                message: "Emergency request rejected successfully.",
+                request,
+                notificationsSent: 0
+            });
+        }
+
+        // STEP 3: Find verified NGOs
+        const ngos = await NGO.find({
+            verificationStatus: "verified",
+            availability: { $ne: "unavailable" }
+        })
+            .populate("user", "name email")
+            .lean();
+
+        const requestLat = Number(
+            request.location?.latitude
+        );
+
+        const requestLng = Number(
+            request.location?.longitude
+        );
+
+        if (
+            !Number.isFinite(requestLat) ||
+            !Number.isFinite(requestLng)
+        ) {
+            console.warn(
+                "Request verified, but coordinates are missing."
+            );
+
+            return res.status(200).json({
+                success: true,
+                message: "Request verified. No location-based email could be sent because coordinates are missing.",
+                request,
+                notificationsSent: 0
+            });
+        }
+
+        // STEP 4: Calculate distance using Haversine formula
+        const toRadians = degrees =>
+            degrees * Math.PI / 180;
+
+        const calculateDistance = (
+            lat1, lng1, lat2, lng2
+        ) => {
+            const dLat = toRadians(lat2 - lat1);
+            const dLng = toRadians(lng2 - lng1);
+
+            const a =
+                Math.sin(dLat / 2) ** 2 +
+                Math.cos(toRadians(lat1)) *
+                Math.cos(toRadians(lat2)) *
+                Math.sin(dLng / 2) ** 2;
+
+            return 6371 * 2 * Math.atan2(
+                Math.sqrt(a),
+                Math.sqrt(1 - a)
+            );
+        };
+
+        // STEP 5: Select NGOs inside their operating radius
+        const nearbyNGOs = ngos
+            .map(ngo => {
+                const ngoLat = Number(
+                    ngo.location?.latitude
+                );
+
+                const ngoLng = Number(
+                    ngo.location?.longitude
+                );
+
+                const radius = Number(
+                    ngo.serviceRadiusKm ?? 25
+                );
+
+                if (
+                    !Number.isFinite(ngoLat) ||
+                    !Number.isFinite(ngoLng) ||
+                    !Number.isFinite(radius) ||
+                    radius < 0 ||
+                    !ngo.user?.email
+                ) {
+                    return null;
+                }
+
+                const distance = calculateDistance(
+                    ngoLat,
+                    ngoLng,
+                    requestLat,
+                    requestLng
+                );
+
+                if (distance > radius) {
+                    return null;
+                }
+
+                return {
+                    ngo,
+                    distance: Number(distance.toFixed(2))
+                };
+            })
+            .filter(Boolean);
+
+        console.log(
+            "Nearby verified NGOs:",
+            nearbyNGOs.length
+        );
+        console.log(
+    "Nearby NGO details:",
+    nearbyNGOs.map(({ ngo, distance }) => ({
+        name: ngo.organizationName,
+        email: ngo.user?.email,
+        distance,
+        radius: ngo.serviceRadiusKm
+    }))
+);
+
+        // STEP 6: Send notification emails
+        const emailResults = await Promise.allSettled(
+            nearbyNGOs.map(({ ngo, distance }) => {
+
+                return sendNearbyRequestNotification({
+                    ngoEmail: ngo.user.email,
+
+                    ngoName:
+                        ngo.organizationName ||
+                        ngo.user.name ||
+                        "Verified NGO",
+
+                    requestNumber: request.requestNumber,
+
+                    individualName:
+                        request.individual?.name ||
+                        "Affected Individual",
+
+                    emergencyType: request.emergencyType,
+
+                    description: request.description,
+
+                    address: request.location.address,
+
+                    contactNumber: request.contactNumber,
+
+                    peopleAffected: request.peopleAffected,
+
+                    urgencyLevel: request.urgencyLevel,
+
+                    distanceKm: distance
+                });
+
+            })
+        );
+
+        const sent = emailResults.filter(
+            result => result.status === "fulfilled"
+        ).length;
+
+        const failed = emailResults.length - sent;
+
+        emailResults.forEach((result, index) => {
+            if (result.status === "rejected") {
+                console.error(
+                    "NGO email failed:",
+                    nearbyNGOs[index].ngo.organizationName,
+                    result.reason?.message
+                );
+            }
+        });
+
+        console.log(
+            `NGO notifications: ${sent} sent, ${failed} failed.`
+        );
+
+        // STEP 7: Return result to Control Room
+        return res.status(200).json({
+            success: true,
+            message: `Request verified. ${sent} NGO notification email(s) sent.`,
+            request,
+            notificationsSent: sent,
+            notificationsFailed: failed,
+            nearbyNGOs: nearbyNGOs.length
+        });
+
+    } catch (error) {
+        console.error(
+            "Verify request error:",
+            error
+        );
+
+        return res.status(500).json({
+            success: false,
+            message: "Unable to verify emergency request."
+        });
     }
-
-    const request = await Request.findById(req.params.id);
-
-    if (!request) {
-      return res.status(404).json({
-        success: false,
-        message: "Emergency request not found."
-      });
-    }
-
-    if (request.verificationStatus !== "pending") {
-      return res.status(409).json({
-        success: false,
-        message: "This request has already been reviewed."
-      });
-    }
-
-    request.verificationStatus = status;
-    await request.save();
-
-    return res.status(200).json({
-      success: true,
-      message: `Emergency request ${status} successfully.`,
-      request
-    });
-  } catch (error) {
-    console.error("Verify request error:", error.message);
-
-    return res.status(500).json({
-      success: false,
-      message: "Unable to update request verification."
-    });
-  }
 };
+
 
 
 exports.acceptRequestForNGO = async (req, res) => {
@@ -769,49 +964,272 @@ exports.getAllRequests = async (req, res) => {
 
 
 exports.verifyRequest = async (req, res) => {
-  try {
-    const { status } = req.body;
+    console.log("VERIFY REQUEST FUNCTION CALLED");
 
-    if (!["verified", "rejected"].includes(status)) {
-      return res.status(400).json({
-        success: false,
-        message: "Status must be either verified or rejected."
-      });
+    try {
+        const { status } = req.body;
+
+        // STEP 1: Validate verification status
+        if (!["verified", "rejected"].includes(status)) {
+            return res.status(400).json({
+                success: false,
+                message: "Status must be either verified or rejected."
+            });
+        }
+
+        // STEP 2: Find emergency request
+        const request = await Request.findById(req.params.id)
+            .populate("individual", "name email");
+
+        if (!request) {
+            return res.status(404).json({
+                success: false,
+                message: "Emergency request not found."
+            });
+        }
+
+        if (request.verificationStatus !== "pending") {
+            return res.status(409).json({
+                success: false,
+                message: "This request has already been reviewed."
+            });
+        }
+
+        // STEP 3: Update verification status
+        request.verificationStatus = status;
+        await request.save();
+
+        console.log("REQUEST STATUS UPDATED:", status);
+
+        // STEP 4: Rejected requests do not trigger emails
+        if (status === "rejected") {
+            return res.status(200).json({
+                success: true,
+                message: "Emergency request rejected successfully.",
+                request,
+                notificationsSent: 0
+            });
+        }
+
+        console.log("SEARCHING FOR VERIFIED NGOS...");
+
+console.log("SEARCHING FOR VERIFIED NGOS...");
+
+const ngos = await NGO.find({
+    verificationStatus: "verified",
+    availability: { $ne: "unavailable" }
+})
+.populate("user", "name email")
+.lean();
+
+console.log("TOTAL VERIFIED NGOS:", ngos.length);
+
+console.log(
+    "REQUEST COORDINATES:",
+    request.location?.latitude,
+    request.location?.longitude
+);
+
+
+        // STEP 6: Get Individual coordinates
+        const requestLat = Number(
+            request.location?.latitude
+        );
+
+        const requestLng = Number(
+            request.location?.longitude
+        );
+
+        if (
+            !Number.isFinite(requestLat) ||
+            !Number.isFinite(requestLng)
+        ) {
+            console.warn(
+                "Request verified, but coordinates are missing."
+            );
+
+            return res.status(200).json({
+                success: true,
+                message: "Request verified, but location coordinates are missing.",
+                request,
+                notificationsSent: 0
+            });
+        }
+
+        // STEP 7: Haversine distance calculation
+        const toRadians = degrees =>
+            degrees * Math.PI / 180;
+
+        const calculateDistance = (
+            lat1,
+            lng1,
+            lat2,
+            lng2
+        ) => {
+            const dLat = toRadians(lat2 - lat1);
+            const dLng = toRadians(lng2 - lng1);
+
+            const a =
+                Math.sin(dLat / 2) ** 2 +
+                Math.cos(toRadians(lat1)) *
+                Math.cos(toRadians(lat2)) *
+                Math.sin(dLng / 2) ** 2;
+
+            return 6371 * 2 * Math.atan2(
+                Math.sqrt(a),
+                Math.sqrt(1 - a)
+            );
+        };
+
+        // STEP 8: Find NGOs within their operating radius
+        const nearbyNGOs = ngos
+            .map(ngo => {
+
+                const ngoLat = Number(
+                    ngo.location?.latitude
+                );
+
+                const ngoLng = Number(
+                    ngo.location?.longitude
+                );
+
+                const radius = Number(
+                    ngo.serviceRadiusKm ?? 25
+                );
+
+                if (
+                    !Number.isFinite(ngoLat) ||
+                    !Number.isFinite(ngoLng) ||
+                    !Number.isFinite(radius) ||
+                    radius < 0 ||
+                    !ngo.user?.email
+                ) {
+                    return null;
+                }
+
+                const distance = calculateDistance(
+                    ngoLat,
+                    ngoLng,
+                    requestLat,
+                    requestLng
+                );
+
+                if (distance > radius) {
+                    return null;
+                }
+
+                return {
+                    ngo,
+                    distance: Number(distance.toFixed(2))
+                };
+
+            })
+            .filter(Boolean);
+
+        console.log(
+            "NEARBY NGOS FOUND:",
+            nearbyNGOs.length
+        );
+
+        console.log(
+            "NEARBY NGO DETAILS:",
+            nearbyNGOs.map(({ ngo, distance }) => ({
+                name: ngo.organizationName,
+                email: ngo.user.email,
+                distance,
+                radius: ngo.serviceRadiusKm
+            }))
+        );
+        console.log("NEARBY NGOS FOUND:", nearbyNGOs.length);
+
+console.log(
+    "ELIGIBLE NGO EMAILS:",
+    nearbyNGOs.map(item => item.ngo.user.email)
+);
+
+        // STEP 9: Send notification emails
+        console.log("STARTING NGO EMAIL NOTIFICATIONS...");
+const emailResults = await Promise.allSettled(
+    nearbyNGOs.map(async ({ ngo, distance }) => {
+        console.log("SENDING EMAIL TO:", ngo.user.email);
+
+        const result = await sendNearbyRequestNotification({
+            ngoEmail: ngo.user.email,
+            ngoName: ngo.organizationName || ngo.user.name || "Verified NGO",
+            requestNumber: request.requestNumber,
+            individualName: request.individual?.name || "Affected Individual",
+            emergencyType: request.emergencyType,
+            description: request.description,
+            address: request.location?.address,
+            contactNumber: request.contactNumber,
+            peopleAffected: request.peopleAffected,
+            urgencyLevel: request.urgencyLevel,
+            distanceKm: distance
+        });
+
+        console.log("EMAIL ACCEPTED BY SMTP:", ngo.user.email);
+
+        return result;
+    })
+);
+
+        // STEP 10: Calculate email results
+        const sent = emailResults.filter(
+            result => result.status === "fulfilled"
+        ).length;
+
+        const failed = emailResults.length - sent;
+
+        emailResults.forEach((result, index) => {
+
+            if (result.status === "fulfilled") {
+
+                console.log(
+                    "EMAIL SENT TO:",
+                    nearbyNGOs[index].ngo.user.email
+                );
+
+            } else {
+
+                console.error(
+                    "EMAIL FAILED:",
+                    nearbyNGOs[index].ngo.user.email,
+                    result.reason?.message || result.reason
+                );
+
+            }
+
+        });
+
+        console.log(
+            `NGO notifications: ${sent} sent, ${failed} failed.`
+        );
+
+        // STEP 11: Return response to Control Room
+        return res.status(200).json({
+            success: true,
+            message: `Request verified. ${sent} NGO notification email(s) sent.`,
+            request,
+            nearbyNGOs: nearbyNGOs.length,
+            notificationsSent: sent,
+            notificationsFailed: failed
+        });
+
+    } catch (error) {
+
+        console.error(
+            "Verify request error:",
+            error
+        );
+
+        return res.status(500).json({
+            success: false,
+            message: "Unable to update request verification."
+        });
+
     }
-
-    const request = await Request.findById(req.params.id);
-
-    if (!request) {
-      return res.status(404).json({
-        success: false,
-        message: "Emergency request not found."
-      });
-    }
-
-    if (request.verificationStatus !== "pending") {
-      return res.status(409).json({
-        success: false,
-        message: "This request has already been reviewed."
-      });
-    }
-
-    request.verificationStatus = status;
-    await request.save();
-
-    return res.status(200).json({
-      success: true,
-      message: `Emergency request ${status} successfully.`,
-      request
-    });
-  } catch (error) {
-    console.error("Verify request error:", error.message);
-
-    return res.status(500).json({
-      success: false,
-      message: "Unable to update request verification."
-    });
-  }
 };
+
 
 exports.acceptRequestForNGO = async (req, res) => {
     try {

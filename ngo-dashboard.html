@@ -2446,6 +2446,1044 @@
         .capacity-save-button:hover{background:#e9a52f}
         @media(max-width:760px){.capacity-form-grid{grid-template-columns:1fr}.capacity-service-options{grid-template-columns:repeat(2,minmax(0,1fr))}.capacity-form-footer{align-items:stretch;flex-direction:column}.capacity-save-button{width:100%}.capacity-management-card{padding:16px}}
 
+
+/* =========================================================
+   RELIEF RESOLVER — NGO DASHBOARD PROFESSIONAL REDESIGN
+   Existing functionality and component IDs are preserved.
+========================================================= */
+
+/* WORKSPACE */
+
+body {
+    background: #f5f1e8;
+}
+
+.workspace-shell {
+    display: grid;
+    grid-template-columns: 220px minmax(0, 1fr);
+    min-height: calc(100vh - 76px);
+    align-items: stretch;
+}
+
+/* TOP HEADER */
+
+.topbar {
+    height: 72px;
+    padding: 0 30px;
+    background: #fffdfa;
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+}
+
+.brand {
+    font-size: 16px;
+    letter-spacing: .07em;
+}
+
+/* SIDEBAR */
+
+.ngo-sidebar {
+    background: #fffdfa;
+    border-right: 1px solid #e5ded2;
+    padding: 28px 12px 20px;
+    min-height: calc(100vh - 72px);
+    position: sticky;
+    top: 72px;
+    height: calc(100vh - 72px);
+    display: flex;
+    flex-direction: column;
+}
+
+.sidebar-heading {
+    color: #718096;
+    font-size: 10px;
+    font-weight: 900;
+    letter-spacing: .16em;
+    padding: 0 13px;
+    margin: 0 0 18px;
+}
+
+.sidebar-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+}
+
+.sidebar-link {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 13px 14px;
+    border-radius: 10px;
+    color: #23364c;
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 750;
+    transition: background .2s, color .2s;
+}
+
+.sidebar-link span {
+    width: 17px;
+    text-align: center;
+    font-size: 17px;
+}
+
+.sidebar-link:hover {
+    background: #f5f1e8;
+    color: #b83b32;
+}
+
+.sidebar-link.active {
+    background: #071525;
+    color: #fff;
+}
+
+
+/* Compact Control Room button */
+.sidebar-help {
+    margin-top: auto;
+    width: 100%;
+    min-height: 64px;
+    padding: 11px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    text-align: left;
+    cursor: pointer;
+    background: #fbefeb;
+    border: 1px solid #f0d9d1;
+    border-radius: 13px;
+    color: #071525;
+    transition: .2s ease;
+}
+
+.sidebar-help:hover {
+    background: #f9e5df;
+    transform: translateY(-2px);
+}
+
+.sidebar-help-icon {
+    flex-shrink: 0;
+    width: 36px;
+    height: 36px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: #f9dfda;
+    color: #c43e34;
+    font-size: 19px;
+}
+
+.sidebar-help-content {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.sidebar-help-content strong {
+    font-size: 12px;
+}
+
+.sidebar-help-content > span {
+    font-size: 10px;
+    color: #61748b;
+}
+
+.sidebar-help-arrow {
+    margin-left: auto;
+    color: #c43e34;
+    font-size: 16px;
+}
+
+/* CONTROL ROOM POPUP */
+
+.contact-modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 99999;
+    background: rgba(5, 20, 35, .65);
+    backdrop-filter: blur(5px);
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+}
+
+.contact-modal-overlay.active {
+    display: flex;
+}
+
+.contact-modal {
+    position: relative;
+    width: 100%;
+    max-width: 430px;
+    max-height: 90vh;
+    overflow-y: auto;
+    background: #fffdf9;
+    border: 1px solid #e5ded2;
+    border-radius: 20px;
+    padding: 30px;
+    box-shadow: 0 25px 70px rgba(0, 0, 0, .25);
+    animation: contactPopupIn .25s ease;
+}
+
+@keyframes contactPopupIn {
+    from { opacity: 0; transform: translateY(15px) scale(.97); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.contact-modal-close {
+    position: absolute;
+    top: 14px;
+    right: 16px;
+    border: 0;
+    background: transparent;
+    color: #64758a;
+    font-size: 27px;
+    cursor: pointer;
+}
+
+.contact-modal-icon {
+    width: 48px;
+    height: 48px;
+    display: grid;
+    place-items: center;
+    border-radius: 14px;
+    background: #f9dfda;
+    color: #c43e34;
+    font-size: 24px;
+    margin-bottom: 16px;
+}
+
+.contact-modal h2 {
+    margin: 0;
+    color: #071525;
+    font-size: 21px;
+}
+
+.contact-modal-subtitle {
+    color: #64758a;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.contact-email-card {
+    padding: 15px;
+    margin: 20px 0;
+    background: #f6f2ea;
+    border: 1px solid #e5ded2;
+    border-radius: 12px;
+}
+
+.contact-email-card > span {
+    display: block;
+    color: #8293a8;
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    margin-bottom: 7px;
+}
+
+.contact-email-card a {
+    color: #176b49;
+    font-size: 13px;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+}
+
+.contact-modal h3 {
+    font-size: 13px;
+    margin: 20px 0 10px;
+}
+
+.contact-person {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 0;
+    border-bottom: 1px solid #eee8df;
+}
+
+.contact-person div {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.contact-person strong {
+    font-size: 13px;
+}
+
+.contact-person div span {
+    color: #64758a;
+    font-size: 12px;
+}
+
+.contact-person > a {
+    padding: 8px 12px;
+    background: #e8f5e9;
+    color: #16813d;
+    border-radius: 8px;
+    font-size: 11px;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.contact-modal-footer {
+    text-align: center;
+    color: #8b96a5;
+    font-size: 10px;
+    margin-top: 22px;
+}
+
+@media (max-width: 480px) {
+    .contact-modal {
+        padding: 24px 19px;
+    }
+}
+/* MAIN DASHBOARD */
+
+.page {
+    width: 100%;
+    max-width: none;
+    margin: 0;
+    padding: 30px 32px 45px;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 20px;
+    row-gap: 20px;
+    align-content: start;
+}
+
+/* HERO */
+
+.page > .hero {
+    grid-column: 1 / -1;
+    grid-template-columns: minmax(0, 1.5fr) minmax(280px, .8fr);
+    gap: 24px;
+    align-items: center;
+    margin: 0;
+}
+
+.hero h1 {
+    font-size: clamp(36px, 4vw, 55px);
+    line-height: 1.05;
+}
+
+.hero-description {
+    font-size: 13px;
+    line-height: 1.7;
+    margin-top: 13px;
+}
+
+.eyebrow {
+    font-size: 10px;
+    margin-bottom: 10px;
+}
+
+.hero-status {
+    min-height: 130px;
+    padding: 21px;
+    border-radius: 13px;
+    position: relative;
+}
+
+.hero-status-name {
+    font-family: Georgia, serif;
+    font-size: 27px;
+}
+
+.hero-status .verified-pill {
+    width: fit-content;
+    border-radius: 30px;
+}
+
+/* TOP STATISTICS */
+
+.page > .stats {
+    grid-column: 1 / -1;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+    margin: 0;
+}
+
+.stat-card {
+    min-height: 105px;
+    padding: 17px;
+    border-radius: 13px;
+    box-shadow: 0 3px 12px rgba(7, 21, 37, .025);
+}
+
+.stat-label {
+    font-size: 10px;
+    letter-spacing: .08em;
+}
+
+.stat-value {
+    font-size: 27px;
+    margin: 7px 0 3px;
+}
+
+.stat-note {
+    font-size: 10px;
+}
+
+/* COMMON SECTION CARDS */
+
+.page > .section {
+    min-width: 0;
+    margin: 0;
+    background: #fffdfa;
+    border: 1px solid #e6ded2;
+    border-radius: 14px;
+    overflow: hidden;
+    box-shadow: 0 5px 20px rgba(7, 21, 37, .035);
+}
+
+.section-heading {
+    padding: 19px 21px;
+    margin: 0;
+    border-bottom: 1px solid #e8e0d5;
+}
+
+.section-kicker {
+    font-size: 9px;
+    letter-spacing: .15em;
+}
+
+.section-heading h2 {
+    font-size: 24px;
+    margin: 5px 0;
+}
+
+.section-heading p {
+    font-size: 11px;
+    line-height: 1.5;
+    margin: 5px 0 0;
+}
+
+/* PROFILE — LEFT COLUMN */
+
+.page > .profile-section {
+    grid-column: 1;
+    grid-row: auto;
+}
+
+.profile-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1.25fr) minmax(190px, .75fr);
+    gap: 0;
+}
+
+.profile-main {
+    padding: 20px;
+}
+
+.profile-title {
+    margin-bottom: 17px;
+}
+
+.ngo-avatar {
+    width: 47px;
+    height: 47px;
+    border-radius: 12px;
+    background: #eaf5ee;
+}
+
+.profile-title h3 {
+    font-size: 17px;
+}
+
+.profile-title p {
+    font-size: 11px;
+}
+
+.profile-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+}
+
+.info-item {
+    padding: 11px;
+    border-radius: 8px;
+    min-width: 0;
+}
+
+.info-label {
+    font-size: 8px;
+    letter-spacing: .12em;
+}
+
+.info-value {
+    font-size: 11px;
+    overflow-wrap: anywhere;
+}
+
+.profile-side {
+    padding: 20px;
+    background: #faf8f3;
+    border-left: 1px solid #e8e0d5;
+}
+
+.radius-display {
+    padding: 19px;
+    border-radius: 11px;
+    background: #fff4e7;
+    border: 1px solid #f0dfc7;
+}
+
+.radius-display-label {
+    font-size: 9px;
+}
+
+.radius-display-value {
+    font-size: 29px;
+    margin-top: 10px;
+}
+
+.availability-box {
+    margin-top: 10px;
+    padding: 14px;
+    border-radius: 11px;
+    background: #fff;
+}
+
+.availability-status {
+    font-size: 12px;
+}
+
+.availability-text {
+    font-size: 10px;
+    line-height: 1.5;
+}
+
+/* RESOURCES — RIGHT COLUMN */
+
+.page > .capacity-management-section {
+    grid-column: 2;
+    grid-row: auto;
+}
+
+.capacity-management-card {
+    border: 0;
+    border-radius: 0;
+    padding: 19px;
+    box-shadow: none;
+    background: #fffdfa;
+}
+
+.capacity-form-grid {
+    gap: 12px;
+}
+
+.capacity-field {
+    gap: 6px;
+}
+
+.capacity-field > span,
+.capacity-services-fieldset legend {
+    font-size: 10px;
+}
+
+.capacity-field input,
+.capacity-field select {
+    min-height: 39px;
+    border-radius: 8px;
+    font-size: 12px;
+    padding: 9px 11px;
+}
+
+.capacity-active-cases {
+    background: #eff8f1;
+    border-color: #d5eadb;
+    padding: 12px;
+}
+
+.capacity-active-cases strong {
+    font-size: 24px;
+}
+
+.capacity-active-cases small {
+    font-size: 10px;
+}
+
+.capacity-services-fieldset {
+    padding: 13px;
+    margin-top: 13px;
+    border-radius: 10px;
+}
+
+.capacity-services-fieldset p {
+    font-size: 10px;
+    margin: 5px 0;
+}
+
+.capacity-service-options {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    margin-top: 11px;
+}
+
+.capacity-service-options label {
+    font-size: 11px;
+}
+
+.capacity-service-options input {
+    width: 14px;
+    height: 14px;
+}
+
+.capacity-additional-services {
+    margin-top: 13px;
+}
+
+.capacity-form-footer {
+    margin-top: 15px;
+    flex-wrap: wrap;
+}
+
+.capacity-form-footer p {
+    font-size: 10px;
+}
+
+.capacity-save-button {
+    border-radius: 8px;
+    background: #071525;
+    color: white;
+    padding: 11px 17px;
+    font-size: 11px;
+}
+
+.capacity-save-button:hover {
+    background: #17334f;
+}
+
+/* MAP — RIGHT COLUMN */
+
+.page > .map-section {
+    grid-column: 2;
+}
+
+.map-wrap {
+    margin: 0;
+    padding: 15px;
+}
+
+#ngoMap {
+    width: 100%;
+    height: 350px;
+    min-height: 300px;
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+.map-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 12px 2px 2px;
+}
+
+.legend-item {
+    font-size: 9px;
+}
+
+/* REQUESTS — LEFT COLUMN */
+
+.page > .requests-section {
+    grid-column: 1;
+}
+
+.request-area {
+    padding: 16px;
+}
+
+.request-summary {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+    margin-bottom: 15px;
+}
+
+.request-filter {
+    padding: 12px;
+    border-radius: 9px;
+}
+
+.request-filter-label {
+    font-size: 9px;
+}
+
+.request-filter-number {
+    font-size: 22px;
+    margin-top: 5px;
+}
+
+/* ACTIVE OPERATIONS */
+
+.ngo-active-cases {
+    margin: 0 0 15px;
+    padding: 15px;
+    background: #fff;
+    border: 1px solid #e8e0d5;
+    border-radius: 11px;
+}
+
+.active-cases-heading h2 {
+    font-size: 20px;
+}
+
+.active-cases-heading p {
+    font-size: 10px;
+}
+
+.active-cases-list {
+    display: grid;
+    gap: 12px;
+}
+
+.active-case-card {
+    border-radius: 10px;
+    padding: 14px;
+}
+
+/* REQUEST CARDS */
+
+.request-list {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 12px;
+}
+
+.request-card {
+    border-radius: 10px;
+    padding: 15px;
+}
+
+.empty-state {
+    padding: 25px 15px;
+}
+
+/* FOOTER */
+
+.page > footer {
+    grid-column: 1 / -1;
+    border-top: 1px solid #e3dbcf;
+    padding: 18px 0;
+    margin-top: 5px;
+    display: flex;
+    justify-content: space-between;
+    gap: 15px;
+    color: #718096;
+    font-size: 10px;
+}
+
+/* SIDEBAR NAVIGATION SCROLL */
+
+html {
+    scroll-padding-top: 90px;
+}
+
+.page section[id] {
+    scroll-margin-top: 90px;
+}
+
+/* RESPONSIVE TABLET */
+
+@media (max-width: 1100px) {
+
+    .workspace-shell {
+        grid-template-columns: 190px minmax(0, 1fr);
+    }
+
+    .page {
+        padding: 24px 20px 35px;
+        gap: 15px;
+    }
+
+    .profile-layout {
+        grid-template-columns: 1fr;
+    }
+
+    .profile-side {
+        border-left: 0;
+        border-top: 1px solid #e8e0d5;
+    }
+
+    .hero h1 {
+        font-size: 40px;
+    }
+
+}
+
+/* RESPONSIVE MOBILE */
+
+@media (max-width: 760px) {
+
+    .topbar {
+        height: 64px;
+        padding: 0 15px;
+    }
+
+    .brand {
+        font-size: 12px;
+        gap: 7px;
+    }
+
+    .topbar-right {
+        gap: 8px;
+    }
+
+    .verified-pill {
+        padding: 7px 9px;
+        font-size: 8px;
+    }
+
+    .workspace-shell {
+        display: block;
+    }
+
+    .ngo-sidebar {
+        position: relative;
+        top: auto;
+        height: auto;
+        min-height: 0;
+        padding: 10px;
+        border-right: 0;
+        border-bottom: 1px solid #e5ded2;
+    }
+
+    .sidebar-heading,
+    .sidebar-help {
+        display: none;
+    }
+
+    .sidebar-nav {
+        flex-direction: row;
+        overflow-x: auto;
+        gap: 6px;
+        padding-bottom: 3px;
+    }
+
+    .sidebar-link {
+        flex: 0 0 auto;
+        padding: 10px;
+        font-size: 10px;
+        white-space: nowrap;
+    }
+
+    .sidebar-link span {
+        font-size: 13px;
+        width: auto;
+    }
+
+    .page {
+        display: grid;
+        grid-template-columns: 1fr;
+        padding: 20px 13px 30px;
+        gap: 15px;
+    }
+
+    .page > .hero,
+    .page > .stats,
+    .page > .profile-section,
+    .page > .capacity-management-section,
+    .page > .map-section,
+    .page > .requests-section,
+    .page > footer {
+        grid-column: 1;
+    }
+
+    .page > .hero {
+        grid-template-columns: 1fr;
+        gap: 15px;
+    }
+
+    .hero h1 {
+        font-size: 37px;
+    }
+
+    .hero-description {
+        font-size: 12px;
+    }
+
+    .page > .stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .stat-card {
+        min-height: 95px;
+        padding: 13px;
+    }
+
+    .section-heading {
+        padding: 16px;
+    }
+
+    .section-heading h2 {
+        font-size: 21px;
+    }
+
+    .profile-grid {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .profile-main,
+    .profile-side {
+        padding: 15px;
+    }
+
+    .capacity-management-card {
+        padding: 15px;
+    }
+
+    .capacity-form-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .capacity-service-options {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    #ngoMap {
+        height: 280px;
+        min-height: 250px;
+    }
+
+    .request-summary {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .request-filter {
+        padding: 9px 7px;
+    }
+
+    .request-filter-label {
+        font-size: 8px;
+    }
+
+    .page > footer {
+        flex-direction: column;
+    }
+
+}
+
+@media (max-width: 400px) {
+
+    .profile-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .request-summary {
+        grid-template-columns: 1fr;
+    }
+
+
+}
+
+/* =========================================
+   RELIEF RESOLVER - FINAL NGO DASHBOARD
+   VISUAL LAYOUT
+   ========================================= */
+
+.page {
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+    gap: 20px;
+    align-content: start;
+}
+
+/* Hero */
+.page > .hero,
+.page > .stats {
+    grid-column: 1 / -1;
+}
+
+/* NGO profile */
+.page > .profile-section {
+    grid-column: 1;
+}
+
+/* Resources */
+.page > .capacity-management-section {
+    grid-column: 2;
+}
+
+/* Active operations */
+.page > .ngo-active-cases {
+    grid-column: 1;
+    margin: 0;
+    min-width: 0;
+}
+
+/* Emergency map */
+.page > .map-section {
+    grid-column: 2;
+    min-width: 0;
+}
+
+/* Requests section */
+.page > .requests-section {
+    grid-column: 1 / -1;
+}
+
+/* Request cards */
+.request-list {
+    grid-template-columns:
+        repeat(2, minmax(0, 1fr));
+}
+
+/* Dashboard sections */
+.page > .section {
+    align-self: start;
+    min-width: 0;
+}
+
+/* Map */
+#ngoMap {
+    height: 350px;
+    width: 100%;
+}
+
+/* Responsive layout */
+@media (max-width: 1000px) {
+    .page {
+        grid-template-columns: 1fr;
+    }
+
+    .page > .hero,
+    .page > .stats,
+    .page > .profile-section,
+    .page > .capacity-management-section,
+    .page > .ngo-active-cases,
+    .page > .map-section,
+    .page > .requests-section {
+        grid-column: 1;
+    }
+}
+
+@media (max-width: 600px) {
+    .page {
+        padding: 18px 12px 30px;
+        gap: 15px;
+    }
+
+    .page > .stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .request-list {
+        grid-template-columns: 1fr;
+    }
+
+    #ngoMap {
+        height: 270px;
+    }
+}
+
+
 </style>
     
 </head>
@@ -2497,6 +3535,63 @@
     </header>
 
 
+    <!-- NGO WORKSPACE LAYOUT -->
+<div class="workspace-shell">
+
+    <!-- LEFT SIDEBAR -->
+    <aside class="ngo-sidebar">
+
+        <div class="sidebar-heading">WORKSPACE</div>
+
+        <nav class="sidebar-nav">
+
+            <a href="#dashboard-top" class="sidebar-link active">
+                <span>⌂</span>
+                Dashboard
+            </a>
+
+            <a href="#requests" class="sidebar-link">
+                <span>▤</span>
+                Relief Requests
+            </a>
+
+            <a href="#active-cases" class="sidebar-link">
+                <span>◇</span>
+                Active Operations
+            </a>
+
+            <a href="#resources" class="sidebar-link">
+                <span>▣</span>
+                Resources &amp; Stock
+            </a>
+
+            <a href="#organization" class="sidebar-link">
+                <span>⌂</span>
+                My Organization
+            </a>
+
+            <a href="#map-section" class="sidebar-link">
+                <span>✥</span>
+                Emergency Map
+            </a>
+
+        </nav>
+
+        <button class="sidebar-help" id="contactControlRoom" type="button">
+    <span class="sidebar-help-icon">☎</span>
+    <span class="sidebar-help-content">
+        <strong>Need help?</strong>
+        <span>Contact Control Room</span>
+    </span>
+    <span class="sidebar-help-arrow">↗</span>
+</button>
+
+
+    </aside>
+
+    <!-- EXISTING DASHBOARD CONTENT -->
+
+
 
     <!-- =========================================================
          PAGE
@@ -2504,12 +3599,11 @@
 
     <main class="page">
 
-
         <!-- =====================================================
              HERO
         ====================================================== -->
 
-        <section class="hero">
+        <section class="hero" id="dashboard-top">
 
             <div>
 
@@ -2667,7 +3761,7 @@
              NGO PROFILE
         ====================================================== -->
 
-        <section class="section">
+        <section class="section profile-section" id="organization">
 
             <div class="section-heading">
 
@@ -2897,7 +3991,7 @@
                 <!-- =====================================================
              NGO CAPACITY AND AVAILABILITY
         ====================================================== -->
-        <section class="section capacity-management-section">
+        <section class="section capacity-management-section" id="resources">
             <div class="section-heading">
                 <div>
                     <div class="section-kicker">OPERATIONS READINESS</div>
@@ -2942,20 +4036,9 @@
                         <label><input type="checkbox" name="ngoCapacityService" value="transport"> Transport</label>
                         <label><input type="checkbox" name="ngoCapacityService" value="other"> Other relief support</label>
                     </div>
-                    <label class="capacity-field capacity-additional-services">
-                        <span>Additional services (comma-separated)</span>
-                        <input id="ngoAdditionalServicesInput" type="text" placeholder="e.g. sanitation, temporary toilets">
-                    </label>
+                    
                 </fieldset>
-                <fieldset class="capacity-services-fieldset">
-                    <legend>Optional reported stock</legend>
-                    <p>Only enter stock quantities your organization has actually confirmed. Leave blank if you do not track an item.</p>
-                    <div class="capacity-form-grid capacity-stock-grid">
-                        <label class="capacity-field"><span>Medicine units</span><input id="ngoMedicineStockInput" type="number" min="0" max="10000000" step="1" placeholder="Not reported"></label>
-                        <label class="capacity-field"><span>Food packets</span><input id="ngoFoodStockInput" type="number" min="0" max="10000000" step="1" placeholder="Not reported"></label>
-                        <label class="capacity-field"><span>Water units</span><input id="ngoWaterStockInput" type="number" min="0" max="10000000" step="1" placeholder="Not reported"></label>
-                    </div>
-                </fieldset>
+                
                 <div class="capacity-form-footer">
                     <p id="ngoCapacitySaveMessage" role="status" aria-live="polite">Capacity details are visible to authorized Relief Resolver dashboards.</p>
                     <button type="submit" class="capacity-save-button">Save capacity details</button>
@@ -2963,11 +4046,51 @@
             </form>
         </section>
 
-<!-- =====================================================
+                <!-- ============================================================
+     NGO ACTIVE RELIEF CASES
+============================================================= -->
+
+<section
+    class="ngo-active-cases"
+id="ngoActiveCasesPanel"
+    hidden
+>
+
+    <div class="active-cases-heading">
+
+        <div>
+
+            <span class="section-kicker">
+                ACTIVE RELIEF OPERATIONS
+            </span>
+
+            <h2>
+                My Active Relief Cases
+            </h2>
+
+            <p>
+                Track and update assistance currently
+                being handled by your NGO.
+            </p>
+
+        </div>
+
+    </div>
+
+
+    <div
+        id="ngoActiveCasesList"
+        class="active-cases-list"
+    ></div>
+
+</section>
+
+
+        <!-- =====================================================
              MAP
         ====================================================== -->
 
-        <section class="section">
+        <section class="section map-section" id="map-section">
 
             <div class="section-heading">
 
@@ -3053,7 +4176,7 @@
              REQUESTS
         ====================================================== -->
 
-        <section class="section">
+        <section class="section requests-section" id="requests">
 
             <div class="section-heading">
 
@@ -3140,44 +4263,7 @@
 
                 </div>
 
-                <!-- ============================================================
-     NGO ACTIVE RELIEF CASES
-============================================================= -->
 
-<section
-    class="ngo-active-cases"
-    id="ngoActiveCasesPanel"
-    hidden
->
-
-    <div class="active-cases-heading">
-
-        <div>
-
-            <span class="section-kicker">
-                ACTIVE RELIEF OPERATIONS
-            </span>
-
-            <h2>
-                My Active Relief Cases
-            </h2>
-
-            <p>
-                Track and update assistance currently
-                being handled by your NGO.
-            </p>
-
-        </div>
-
-    </div>
-
-
-    <div
-        id="ngoActiveCasesList"
-        class="active-cases-list"
-    ></div>
-
-</section>
 
                 <div
                     class="request-list"
@@ -3226,6 +4312,8 @@
         </footer>
 
     </main>
+    </div>
+<!-- END NGO WORKSPACE LAYOUT -->
 
 
 
@@ -3243,6 +4331,52 @@
     ========================================================== -->
 
     <script src="js/ngo-dashboard.js"></script>
+
+
+    <!-- CONTROL ROOM CONTACT POPUP -->
+<div class="contact-modal-overlay" id="contactModal">
+    <div class="contact-modal" role="dialog" aria-modal="true"
+         aria-labelledby="contactModalTitle">
+
+        <button class="contact-modal-close" id="closeContactModal"
+                type="button" aria-label="Close">&times;</button>
+
+        <div class="contact-modal-icon">☎</div>
+
+        <h2 id="contactModalTitle">Contact the Control Room</h2>
+        <p class="contact-modal-subtitle">
+            We're here to help you during emergencies.
+        </p>
+
+        <div class="contact-email-card">
+            <span>OFFICIAL EMAIL ADDRESS</span>
+            <a href="mailto:relief.resolver@gmail.com">
+                relief.resolver@gmail.com
+            </a>
+        </div>
+
+        <h3>Emergency Contact Numbers</h3>
+
+        <div class="contact-person">
+            <div><strong>Jiya</strong><span>8837711952</span></div>
+            <a href="tel:8837711952">☎ Call</a>
+        </div>
+
+        <div class="contact-person">
+            <div><strong>Vidhi Mahajan</strong><span>7018500152</span></div>
+            <a href="tel:7018500152">☎ Call</a>
+        </div>
+
+        <div class="contact-person">
+            <div><strong>Divyam Aeron</strong><span>8360277975</span></div>
+            <a href="tel:8360277975">☎ Call</a>
+        </div>
+
+        <p class="contact-modal-footer">
+            Relief Resolver Emergency Support
+        </p>
+    </div>
+</div>
 
 </body>
 </html>

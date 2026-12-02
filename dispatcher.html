@@ -5465,6 +5465,726 @@ label:has(#showDeliveredAssistance):hover {
 }
 
 
+
+/* =========================================================
+   RELIEF RESOLVER — COMPLAINT MANAGEMENT REDESIGN
+========================================================= */
+
+#cr-complaints-section.crm-page {
+    background: transparent;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    padding: 8px 0 35px;
+}
+
+.crm-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    margin-bottom: 25px;
+}
+
+.crm-heading h2 {
+    font-family: "DM Sans", sans-serif !important;
+    font-size: clamp(27px, 3vw, 38px) !important;
+    font-weight: 800;
+    letter-spacing: -1.5px;
+    margin: 0 0 7px !important;
+}
+
+.crm-heading p {
+    font-size: 13px !important;
+    color: #788494;
+}
+
+.crm-heading .section-badge {
+    border: 1px solid #dce2e9;
+    background: #fffdf9;
+    color: #334155;
+    padding: 8px 12px;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+/* Summary strip */
+
+.crm-summary {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0;
+    margin: 20px 0 25px;
+    border-top: 1px solid #e2ded5;
+    border-bottom: 1px solid #e2ded5;
+    background: rgba(255, 253, 249, .65);
+}
+
+.crm-summary-item {
+    padding: 17px 20px;
+    border-right: 1px solid #e2ded5;
+}
+
+.crm-summary-item:last-child {
+    border-right: 0;
+}
+
+.crm-summary-item span {
+    display: block;
+    color: #7b8794;
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .07em;
+}
+
+.crm-summary-item strong {
+    display: block;
+    margin-top: 7px;
+    color: #10243a;
+    font-size: 25px;
+    font-weight: 800;
+}
+
+/* Toolbar */
+
+.crm-toolbar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 18px;
+    flex-wrap: wrap;
+}
+
+.crm-search-wrap {
+    position: relative;
+    flex: 1 1 260px;
+}
+
+.crm-search-icon {
+    position: absolute;
+    left: 13px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #8995a3;
+    font-size: 20px;
+    pointer-events: none;
+}
+
+.crm-toolbar input,
+.crm-toolbar select {
+    min-height: 43px;
+    border: 1px solid #d9dee6;
+    border-radius: 6px;
+    background: #fffdf9;
+    color: #172b42;
+    padding: 0 12px;
+    font-size: 12px;
+    outline: none;
+}
+
+.crm-toolbar input {
+    width: 100%;
+    padding-left: 39px;
+}
+
+.crm-toolbar select {
+    min-width: 145px;
+}
+
+.crm-toolbar input:focus,
+.crm-toolbar select:focus {
+    border-color: #315d85;
+    box-shadow: 0 0 0 3px rgba(49, 93, 133, .09);
+}
+
+/* Table */
+
+.crm-workspace {
+    width: 100%;
+    min-width: 0;
+}
+
+.crm-table-scroll {
+    width: 100%;
+    overflow-x: auto;
+    background: #fffdf9;
+    border-top: 1px solid #dcdedc;
+    border-bottom: 1px solid #dcdedc;
+}
+
+.crm-table {
+    width: 100%;
+    min-width: 940px;
+    border-collapse: collapse;
+    text-align: left;
+}
+
+.crm-table thead {
+    background: #eeece6;
+}
+
+.crm-table th {
+    padding: 14px 13px;
+    color: #687789;
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: .07em;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+
+.crm-table td {
+    padding: 17px 13px;
+    border-top: 1px solid #ece9e2;
+    color: #526174;
+    font-size: 11px;
+    vertical-align: middle;
+}
+
+.crm-table tbody tr:not(.crm-detail-row):hover {
+    background: #f7f6f1;
+}
+
+.crm-table td strong {
+    color: #14283e;
+}
+
+.crm-complaint-id {
+    display: block;
+    font-size: 11px;
+    white-space: nowrap;
+}
+
+.crm-table td small {
+    display: block;
+    margin-top: 5px;
+    color: #8994a1;
+    font-size: 10px;
+    line-height: 1.5;
+}
+
+.crm-status,
+.crm-priority {
+    display: inline-block;
+    padding: 5px 8px;
+    border-radius: 4px;
+    font-size: 9px;
+    font-weight: 800;
+    white-space: nowrap;
+}
+
+.crm-status.pending {
+    background: #fff4d8;
+    color: #956500;
+}
+
+.crm-status.under_review {
+    background: #edf3fc;
+    color: #285f96;
+}
+
+.crm-status.resolved {
+    background: #eaf5ed;
+    color: #267345;
+}
+
+.crm-status.rejected {
+    background: #fbeceb;
+    color: #a53b34;
+}
+
+.crm-priority.low {
+    color: #64748b;
+    background: #eef1f4;
+}
+
+.crm-priority.medium {
+    color: #285f96;
+    background: #edf5fc;
+}
+
+.crm-priority.high {
+    color: #a36f08;
+    background: #fff4d8;
+}
+
+.crm-priority.urgent {
+    color: #b42318;
+    background: #fcebea;
+}
+
+.crm-forwarded {
+    color: #267345;
+    font-weight: 700;
+    font-size: 11px;
+}
+
+.crm-status-dot {
+    display: inline-block;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #2f9b59;
+    margin-right: 5px;
+    vertical-align: middle;
+}
+
+.crm-not-forwarded {
+    color: #8994a1;
+    font-size: 10px;
+}
+
+.crm-neutral {
+    color: #285f96;
+    font-size: 10px;
+    font-weight: 700;
+}
+
+.crm-details-btn {
+    border: 0;
+    background: transparent;
+    color: #285f96;
+    font-size: 10px;
+    font-weight: 800;
+    padding: 6px 0;
+    white-space: nowrap;
+}
+
+.crm-details-btn:hover {
+    color: #10243a;
+    text-decoration: underline;
+}
+
+/* Expanded detail row */
+
+.crm-detail-row > td {
+    padding: 0 !important;
+    background: #f7f6f1;
+}
+
+.crm-detail-content {
+    padding: 25px 28px 28px;
+    border-top: 1px solid #e2ded5;
+}
+
+.crm-detail-header {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 15px;
+    padding-bottom: 18px;
+    border-bottom: 1px solid #e2ded5;
+}
+
+.crm-detail-label {
+    color: #8a929b;
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+}
+
+.crm-detail-header h3 {
+    margin: 6px 0 0;
+    font-size: 17px;
+    color: #10243a;
+}
+
+.crm-detail-date {
+    color: #7b8794;
+    font-size: 10px;
+}
+
+.crm-detail-grid {
+    display: grid;
+    grid-template-columns: 1.4fr 1fr 1fr 1fr;
+    gap: 25px;
+    padding: 23px 0;
+    border-bottom: 1px solid #e2ded5;
+}
+
+.crm-detail-grid > div {
+    min-width: 0;
+}
+
+.crm-field-label {
+    display: block;
+    color: #8a929b;
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: .07em;
+    text-transform: uppercase;
+}
+
+.crm-detail-grid p {
+    margin: 9px 0 5px;
+    color: #263c52;
+    font-size: 11px;
+    line-height: 1.7;
+    overflow-wrap: anywhere;
+}
+
+.crm-detail-grid small {
+    display: block;
+    margin-top: 5px;
+    color: #748194;
+    font-size: 10px;
+    overflow-wrap: anywhere;
+}
+
+/* Update form */
+
+.crm-update-section {
+    padding-top: 23px;
+}
+
+.crm-update-section h4 {
+    margin: 6px 0 17px;
+    color: #10243a;
+    font-size: 15px;
+}
+
+.crm-update-form {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 15px;
+}
+
+.crm-update-form label {
+    display: block;
+    color: #536477;
+    font-size: 10px;
+    font-weight: 700;
+}
+
+.crm-update-form select,
+.crm-update-form textarea {
+    display: block;
+    width: 100%;
+    margin-top: 7px;
+    border: 1px solid #d9dee6;
+    border-radius: 5px;
+    background: #fffdf9;
+    color: #172b42;
+    padding: 11px;
+    font-size: 11px;
+    outline: none;
+}
+
+.crm-update-form textarea {
+    resize: vertical;
+    min-height: 75px;
+}
+
+.crm-update-form select:focus,
+.crm-update-form textarea:focus {
+    border-color: #315d85;
+}
+
+.crm-remarks-field {
+    grid-column: 1 / -1;
+}
+
+.crm-form-actions {
+    grid-column: 1 / -1;
+    display: flex;
+    justify-content: flex-start;
+}
+
+.crm-primary-btn {
+    border: 0;
+    border-radius: 5px;
+    background: #10243a;
+    color: white;
+    padding: 11px 17px;
+    font-size: 10px;
+    font-weight: 800;
+    transition: background .2s ease;
+}
+
+.crm-primary-btn:hover {
+    background: #285477;
+}
+
+.crm-primary-btn:disabled {
+    opacity: .55;
+    cursor: not-allowed;
+}
+
+/* History */
+
+.crm-history {
+    margin-top: 22px;
+    padding-top: 17px;
+    border-top: 1px solid #e2ded5;
+}
+
+.crm-history summary {
+    cursor: pointer;
+    color: #285f96;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.crm-history-list {
+    margin-top: 15px;
+}
+
+.crm-history-entry {
+    padding: 10px 0;
+    border-bottom: 1px solid #e8e5de;
+}
+
+.crm-history-entry strong {
+    color: #263c52;
+    font-size: 11px;
+}
+
+.crm-history-entry span {
+    margin-left: 10px;
+    color: #8792a0;
+    font-size: 10px;
+}
+
+.crm-history-entry p {
+    margin: 6px 0 0;
+    color: #64748b;
+    font-size: 11px;
+}
+
+/* Empty, loading and messages */
+
+.crm-empty,
+.crm-loading {
+    padding: 38px 20px;
+    text-align: center;
+    color: #6c7888;
+    font-size: 12px;
+}
+
+.crm-empty strong {
+    display: block;
+    color: #10243a;
+    font-size: 15px;
+}
+
+.crm-empty p {
+    margin-top: 7px;
+}
+
+.crm-error {
+    color: #b42318;
+}
+
+.crm-message {
+    margin: 12px 0;
+    padding: 11px 13px;
+    font-size: 11px;
+    font-weight: 700;
+    border-left: 3px solid transparent;
+}
+
+.crm-message:empty {
+    display: none;
+}
+
+.crm-message-success {
+    color: #267345;
+    background: #eaf5ed;
+    border-left-color: #2f7a4a;
+}
+
+.crm-message-error {
+    color: #a53b34;
+    background: #fbeceb;
+    border-left-color: #b43b32;
+}
+
+/* Responsive */
+
+@media (max-width: 1000px) {
+    .crm-detail-grid {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .crm-toolbar select {
+        flex: 1 1 140px;
+    }
+}
+
+@media (max-width: 650px) {
+    #cr-complaints-section.crm-page {
+        padding-top: 0;
+    }
+
+    .crm-heading {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .crm-summary {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .crm-summary-item:nth-child(2) {
+        border-right: 0;
+    }
+
+    .crm-summary-item:nth-child(n+3) {
+        border-top: 1px solid #e2ded5;
+    }
+
+    .crm-toolbar {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .crm-toolbar select {
+        width: 100%;
+    }
+
+    .crm-detail-content {
+        padding: 18px 14px;
+    }
+
+    .crm-detail-grid {
+        grid-template-columns: 1fr;
+        gap: 18px;
+    }
+
+    .crm-update-form {
+        grid-template-columns: 1fr;
+    }
+
+    .crm-remarks-field,
+    .crm-form-actions {
+        grid-column: auto;
+    }
+
+    .crm-detail-header {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+}
+
+/* =========================================
+   RELIEF RESOLVER — TYPOGRAPHY IMPROVEMENT
+========================================= */
+
+/* Main heading */
+#complaintManagementSection h1,
+.crm-page-title {
+    font-size: 42px;
+    line-height: 1.2;
+    font-weight: 750;
+}
+
+/* Page description */
+#complaintManagementSection > p,
+.crm-page-description {
+    font-size: 16px;
+    line-height: 1.6;
+}
+
+/* Summary section */
+.crm-summary-item span {
+    font-size: 13px;
+    letter-spacing: 0.08em;
+    font-weight: 650;
+}
+
+.crm-summary-item strong {
+    font-size: 32px;
+    line-height: 1.3;
+    font-weight: 750;
+}
+
+/* Search and filter controls */
+#crmToolbar input,
+#crmToolbar select {
+    font-size: 16px;
+    min-height: 52px;
+}
+
+/* Table headings */
+.crm-table thead th {
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    padding: 20px 16px;
+}
+
+/* Table content */
+.crm-table tbody td {
+    font-size: 15px;
+    line-height: 1.6;
+    padding: 20px 16px;
+}
+
+/* Complaint ID */
+.crm-complaint-id {
+    font-size: 16px;
+    font-weight: 750;
+}
+
+/* Issue description and secondary details */
+.crm-table tbody td small {
+    display: block;
+    font-size: 13px;
+    line-height: 1.5;
+    margin-top: 5px;
+}
+
+/* Priority and status labels */
+.crm-priority,
+.crm-status,
+.crm-forwarded,
+.crm-not-forwarded,
+.crm-neutral {
+    font-size: 13px;
+    font-weight: 650;
+}
+
+/* Details and action buttons */
+.crm-details-btn,
+.crm-primary-btn {
+    font-size: 14px;
+    font-weight: 650;
+    padding: 11px 16px;
+}
+
+/* Expanded complaint details */
+.crm-detail-row {
+    font-size: 15px;
+}
+
+.crm-detail-row p,
+.crm-detail-row label,
+.crm-detail-row input,
+.crm-detail-row select,
+.crm-detail-row textarea {
+    font-size: 15px;
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+    #complaintManagementSection h1,
+    .crm-page-title {
+        font-size: 30px;
+    }
+
+    .crm-summary-item strong {
+        font-size: 26px;
+    }
+
+    .crm-table {
+        min-width: 900px;
+    }
+}
+
+
 </style>
 
 <link
@@ -7263,6 +7983,9 @@ window.addEventListener("resize", () => {
 
 
 })();
+
+
+
 
 </script>
 

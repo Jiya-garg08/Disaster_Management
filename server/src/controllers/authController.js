@@ -107,12 +107,33 @@ exports.register = async (req, res) => {
 
     // Create the user before using user._id for the NGO profile.
     createdUser = await User.create({
-      name: name.trim(),
-      email: normalizedEmail,
-      password,
-      phone: phone.trim(),
-      role
-    });
+  name: name.trim(),
+  email: normalizedEmail,
+  password,
+  phone: phone.trim(),
+  role,
+
+  ...(role === "individual" && {
+    city: city?.trim() || "",
+    state: state?.trim() || "",
+    country: country?.trim() || "India",
+    address: address?.trim() || "",
+
+    location: {
+      latitude:
+        latitude !== "" && latitude !== undefined &&
+        Number.isFinite(Number(latitude))
+          ? Number(latitude)
+          : undefined,
+
+      longitude:
+        longitude !== "" && longitude !== undefined &&
+        Number.isFinite(Number(longitude))
+          ? Number(longitude)
+          : undefined
+    }
+  })
+});
 
     if (role === "ngo") {
       const registrationFile =
@@ -651,111 +672,174 @@ exports.updateNGOVerificationChecklist = async (req, res) => {
 
 
 exports.googleLogin = async (req, res) => {
-  try {
-    const { credential, role } = req.body;
+    try {
+        const { credential, role } = req.body;
 
-    if (!credential) {
-      return res.status(400).json({
-        success: false,
-        message: "Google credential is required."
-      });
-    }
+        if (!credential) {
+            return res.status(400).json({
+                success: false,
+                message: "Google credential is required."
+            });
+        }
 
-    // Google login is initially restricted to Individual accounts.
-    if (role !== "individual") {
-      return res.status(403).json({
-        success: false,
-        message: "Google login is currently available for Individual accounts only."
-      });
-    }
+        if (!["individual", "ngo"].includes(role)) {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid account type."
+            });
+        }
 
-    if (!process.env.GOOGLE_CLIENT_ID) {
-      return res.status(500).json({
-        success: false,
-        message: "Google authentication is not configured."
-      });
-    }
+        if (!process.env.GOOGLE_CLIENT_ID) {
+            return res.status(500).json({
+                success: false,
+                message: "Google authentication is not configured."
+            });
+        }
 
-    // Verify the credential with Google.
-    const ticket = await googleClient.verifyIdToken({
-      idToken: credential,
-      audience: process.env.GOOGLE_CLIENT_ID
-    });
+        if (!process.env.JWT_SECRET) {
+            return res.status(500).json({
+                success: false,
+                message: "Authentication is not configured."
+            });
+        }
 
-    const payload = ticket.getPayload();
-
-    if (!payload || !payload.sub || !payload.email || !payload.email_verified) {
-      return res.status(401).json({
-        success: false,
-        message: "Google account verification failed."
-      });
-    }
-
-    const email = payload.email.trim().toLowerCase();
-
-    // Find an existing account by its verified email.
-    let user = await User.findOne({ email }).select("+password");
-
-    if (user) {
-      // Never silently link Google to an existing local account.
-      if (user.authProvider !== "google") {
-        return res.status(409).json({
-          success: false,
-          message: "An account already exists with this email. Please use your existing login method."
+        // Verify Google credential
+        const ticket = await googleClient.verifyIdToken({
+            idToken: credential,
+            audience: process.env.GOOGLE_CLIENT_ID
         });
-      }
 
-      // Existing Google account must match the Google identity.
-      if (user.googleId !== payload.sub) {
+        const payload = ticket.getPayload();
+
+        if (
+            !payload ||
+            !payload.sub ||
+            !payload.email ||
+            payload.email_verified !== true
+        ) {
+            return res.status(401).json({
+                success: false,
+                message: "Google account verification failed."
+            });
+        }
+
+        const email = payload.email.trim().toLowerCase();
+
+        // Find existing account
+        const user = await User.findOne({ email }).select("+password");
+
+        if (!user) {
+            return res.status(404).json({
+                success: false,
+                message: role === "ngo"
+                    ? "No NGO account found. Please register your organization first."
+                    : "No account found. Please register as an Individual first."
+            });
+        }
+
+        // Check selected account role
+        if (user.role !== role) {
+            return res.status(403).json({
+                success: false,
+                message: "This Google account does not belong to the selected account type."
+            });
+        }
+
+        if (!user.isActive) {
+            return res.status(403).json({
+                success: false,
+                message: "This account is inactive."
+            });
+        }
+
+        // Prevent linking a different Google account
+        if (user.googleId && user.googleId !== payload.sub) {
+            return res.status(409).json({
+                success: false,
+                message: "A different Google account is already linked."
+            });
+        }
+
+        // Prevent Google identity duplication
+        const linkedUser = await User.findOne({
+            googleId: payload.sub,
+            _id: { $ne: user._id }
+        });
+
+        if (linkedUser) {
+            return res.status(409).json({
+                success: false,
+                message: "This Google account is already linked to another account."
+            });
+        }
+
+        let verificationStatus = null;
+
+        // NGO-specific validation
+        if (role === "ngo") {
+
+            const ngoProfile = await NGO.findOne({
+                user: user._id
+            });
+
+            if (!ngoProfile) {
+                return res.status(403).json({
+                    success: false,
+                    message: "NGO profile not found."
+                });
+            }
+
+            verificationStatus = String(
+                ngoProfile.verificationStatus || "pending"
+            ).trim().toLowerCase();
+
+            if (verificationStatus === "rejected") {
+                return res.status(403).json({
+                    success: false,
+                    message: "Your NGO registration has been rejected."
+                });
+            }
+        }
+
+        // Link Google identity to the existing account
+        if (!user.googleId) {
+            user.googleId = payload.sub;
+            user.authProvider = "google";
+            await user.save();
+        }
+
+        // Generate JWT
+        const token = jwt.sign(
+            {
+                id: user._id.toString(),
+                role: user.role
+            },
+            process.env.JWT_SECRET,
+            {
+                expiresIn: process.env.JWT_EXPIRES_IN || "1d"
+            }
+        );
+
+        return res.status(200).json({
+            success: true,
+            message: "Google login successful.",
+            token,
+            user: {
+                id: user._id.toString(),
+                name: user.name,
+                email: user.email,
+                phone: user.phone,
+                role: user.role,
+                verificationStatus
+            }
+        });
+
+    } catch (error) {
+        console.error("Google login error:", error);
+
         return res.status(401).json({
-          success: false,
-          message: "This Google account does not match the registered account."
+            success: false,
+            message: "Google authentication failed."
         });
-      }
-
-      if (user.role !== "individual" || !user.isActive) {
-        return res.status(403).json({
-          success: false,
-          message: "This account is not permitted to sign in with Google."
-        });
-      }
-    } else {
-      // The current schema requires a phone number.
-      // Collect it through registration rather than inventing one.
-      return res.status(404).json({
-        success: false,
-        message: "No account found. Please register as an Individual first, then use Google login."
-      });
     }
-
-    const jwt = require("jsonwebtoken");
-
-    const token = jwt.sign(
-      {
-        id: user._id,
-        role: user.role
-      },
-      process.env.JWT_SECRET,
-      { expiresIn: "7d" }
-    );
-
-    return res.status(200).json({
-      success: true,
-      message: "Google login successful.",
-      token,
-      user: {
-        id: user._id,
-        name: user.name,
-        email: user.email,
-        role: user.role
-      }
-    });
-  } catch (error) {
-    console.error("Google login error:", error.message);
-
-    return res.status(401).json({
-      success: false,
-      message: "Google authentication failed."
-    });
-  }
 };

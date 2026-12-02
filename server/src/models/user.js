@@ -55,6 +55,24 @@ googleId: {
       default: ""
     },
 
+    city: {
+  type: String,
+  default: "",
+  trim: true
+},
+
+state: {
+  type: String,
+  default: "",
+  trim: true
+},
+
+country: {
+  type: String,
+  default: "India",
+  trim: true
+},
+
     location: {
       latitude: Number,
       longitude: Number
