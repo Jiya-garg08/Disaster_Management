@@ -209,7 +209,7 @@ document.addEventListener("DOMContentLoaded", () => {
            7. PASSWORD VALIDATION
            ==================================================== */
 
-        if (password.length < 6) {
+        if (password.length < 8) {
 
             showResult(
                 "error",
@@ -253,135 +253,10 @@ document.addEventListener("DOMContentLoaded", () => {
         }
 
 
-        /* ====================================================
-           10. GET EXISTING USERS
-           
-           New individual accounts are stored in:
-           
-               drr_users
-           ==================================================== */
-
-        let users = [];
-
-
+        // 10. REGISTER THROUGH MONGODB BACKEND
         try {
+            console.log("Submitting Individual registration...");
 
-            users =
-                JSON.parse(
-                    localStorage.getItem(
-                        "drr_users"
-                    ) || "[]"
-                );
-
-
-            if (!Array.isArray(users)) {
-
-                users = [];
-
-            }
-
-        }
-        catch (error) {
-
-            console.error(
-                "Could not read drr_users:",
-                error
-            );
-
-            users = [];
-
-        }
-
-
-        /* ====================================================
-           11. CHECK DUPLICATE EMAIL
-           ==================================================== */
-
-        const emailExists =
-            users.some(
-                (user) =>
-                    user.email &&
-                    user.email
-                        .toLowerCase() ===
-                    email
-            );
-
-
-        if (emailExists) {
-
-            showResult(
-                "error",
-                "An account with this email already exists. Please sign in instead."
-            );
-
-            return;
-        }
-
-
-        /* ====================================================
-           12. CHECK DUPLICATE PRIMARY PHONE
-           ==================================================== */
-
-        const phoneExists =
-            users.some(
-                (user) =>
-                    user.phone ===
-                    phone
-            );
-
-
-        if (phoneExists) {
-
-            showResult(
-                "error",
-                "An account with this primary phone number already exists."
-            );
-
-            return;
-        }
-
-
-        /* ====================================================
-           13. CREATE NEW USER
-           ==================================================== */
-
-        const user = {
-
-            id:
-                generateUserId(users),
-
-            name:
-                name,
-
-            email:
-                email,
-
-            phone:
-                phone,
-
-            alternatePhone:
-                alternatePhone,
-
-            state:
-                state,
-
-            city:
-                city,
-
-            password:
-                password,
-
-            role:
-                "individual",
-
-            createdAt:
-                Date.now()
-
-        };
-
-        // 14. SAVE USER TO BACKEND
-
-        try {
             const response = await fetch(
                 "http://localhost:5000/api/auth/register",
                 {
@@ -390,47 +265,56 @@ document.addEventListener("DOMContentLoaded", () => {
                         "Content-Type": "application/json"
                     },
                     body: JSON.stringify({
-                        name: name,
-                        email: email,
-                        password: password,
-                        phone: phone,
-                        role: "individual"
-                    })
+  name,
+  email,
+  password,
+  phone,
+  role: "individual",
+  city,
+  state,
+  country: "India",
+  address: `${city}, ${state}, India`
+})
                 }
             );
 
             const data = await response.json();
 
+            console.log("Registration API response:", data);
+
             if (!response.ok || !data.success) {
                 showResult(
                     "error",
-                    data.message || "Registration failed. Please try again."
+                    data.message || "Registration failed."
                 );
                 return;
             }
 
-            // Keep a local copy for compatibility with existing UI code.
-            const registeredUser = {
-                ...user,
-                id: data.user?.id || user.id
-            };
-
-            users.push(registeredUser);
-
-            localStorage.setItem(
-                "drr_users",
-                JSON.stringify(users)
+            // 11. SUCCESS
+            showResult(
+                "success",
+                "Account created successfully. Redirecting to login..."
             );
 
+            // 12. CLEAR FORM
+            form.reset();
+
+            // 13. REDIRECT
+            setTimeout(() => {
+                window.location.href = "login.html";
+            }, 1200);
+
         } catch (error) {
-            console.error("Individual registration error:", error);
+            console.error("Registration API error:", error);
 
             showResult(
                 "error",
-                "Unable to connect to the server. Please ensure the backend is running."
+                "Cannot connect to the backend. Check whether the server is running."
             );
-            return;
         }
+
+
+
 
         /* ====================================================
            15. SHOW SUCCESS

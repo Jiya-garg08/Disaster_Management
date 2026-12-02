@@ -5689,3 +5689,35 @@ function escapeJS(
         );
 
 }
+
+// CONTROL ROOM POPUP
+document.addEventListener("DOMContentLoaded", function () {
+    const trigger = document.getElementById("contactControlRoom");
+    const modal = document.getElementById("contactModal");
+    const closeButton = document.getElementById("closeContactModal");
+
+    if (!trigger || !modal || !closeButton) return;
+
+    function openContactModal() {
+        modal.classList.add("active");
+    }
+
+    function closeContactModal() {
+        modal.classList.remove("active");
+    }
+
+    trigger.addEventListener("click", openContactModal);
+    closeButton.addEventListener("click", closeContactModal);
+
+    modal.addEventListener("click", function (event) {
+        if (event.target === modal) {
+            closeContactModal();
+        }
+    });
+
+    document.addEventListener("keydown", function (event) {
+        if (event.key === "Escape") {
+            closeContactModal();
+        }
+    });
+});

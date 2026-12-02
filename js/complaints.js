@@ -8,6 +8,7 @@
     "use strict";
 
     const API = "http://localhost:5000/api/complaints";
+    const REQUESTS_API = "http://localhost:5000/api/requests/mine";
 
     const issueOptions = {
         relief: [
@@ -124,6 +125,58 @@
                 `<option value="${escapeHTML(item)}">${escapeHTML(item)}</option>`
             ).join("");
     }
+
+    async function loadMyRequests() {
+    const select = $("complaintRequestId");
+
+    if (!select) return;
+
+    select.innerHTML = `
+        <option value="">No linked emergency request</option>
+    `;
+
+    try {
+        const result = await apiRequest(REQUESTS_API);
+
+        const requests =
+            result.requests ||
+            result.data?.requests ||
+            [];
+
+        if (!Array.isArray(requests) || requests.length === 0) {
+            select.innerHTML = `
+                <option value="">No emergency requests available</option>
+            `;
+            return;
+        }
+
+        requests.forEach((request) => {
+            const option = document.createElement("option");
+
+            // Actual MongoDB Request ID
+            option.value = request._id;
+
+            const requestNumber =
+                request.requestNumber || "Emergency Request";
+
+            const status = readable(
+                request.coordinationStatus || "available"
+            );
+
+            option.textContent =
+                `${requestNumber} — ${status}`;
+
+            select.appendChild(option);
+        });
+
+    } catch (error) {
+        console.error("Unable to load emergency requests:", error);
+
+        select.innerHTML = `
+            <option value="">Unable to load requests — refresh page</option>
+        `;
+    }
+}
 
     function renderComplaints(complaints) {
         const container = $("myComplaintsList");
@@ -291,17 +344,19 @@
     }
 
     function init() {
-        const category = $("complaintCategory");
-        const form = $("complaintForm");
+    const category = $("complaintCategory");
+    const form = $("complaintForm");
 
-        if (!category || !form) return;
+    if (!category || !form) return;
 
-        category.addEventListener("change", populateIssueTypes);
-        form.addEventListener("submit", submitComplaint);
+    category.addEventListener("change", populateIssueTypes);
+    form.addEventListener("submit", submitComplaint);
 
-        populateIssueTypes();
-        loadMyComplaints();
-    }
+    populateIssueTypes();
+
+    loadMyRequests();
+    loadMyComplaints();
+}
 
     if (document.readyState === "loading") {
         document.addEventListener("DOMContentLoaded", init);

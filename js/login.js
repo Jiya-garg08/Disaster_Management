@@ -370,9 +370,8 @@ if (googleSignInContainer) {
             }
 
             if (googleSignInContainer) {
-    googleSignInContainer.style.display = "none";
+    googleSignInContainer.style.display = "flex";
 }
-
             clearMessages();
 
         }
@@ -813,78 +812,119 @@ console.log("RETURNED TOKEN:", data.token);
                 // ============================================================
         // GOOGLE LOGIN — INDIVIDUAL ACCOUNTS ONLY
         // ============================================================
+  
+async function handleGoogleCredential(response) {
+    clearMessages();
 
-        async function handleGoogleCredential(response) {
-            clearMessages();
+    const requestedRole = selectedRole;
 
-            if (selectedRole !== "individual") {
-                showError("Google login is available for Individual accounts only.");
-                return;
+    if (!["individual", "ngo"].includes(requestedRole)) {
+        showError("Google login is not available for this account type.");
+        return;
+    }
+
+    if (!response || !response.credential) {
+        showError("Google authentication failed. Please try again.");
+        return;
+    }
+
+    try {
+        const result = await fetch(
+            "http://localhost:5000/api/auth/google",
+            {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    credential: response.credential,
+                    role: requestedRole
+                })
             }
+        );
 
-            try {
-                const result = await fetch(
-                    "http://localhost:5000/api/auth/google",
-                    {
-                        method: "POST",
-                        headers: {
-                            "Content-Type": "application/json"
-                        },
-                        body: JSON.stringify({
-                            credential: response.credential,
-                            role: "individual"
-                        })
-                    }
-                );
+        const data = await result.json();
 
-                const data = await result.json();
-
-                if (!result.ok || !data.success || !data.token) {
-                    showError(data.message || "Google login failed.");
-                    return;
-                }
-
-                if (!data.user || data.user.role !== "individual") {
-                    showError("Please use a valid Individual account.");
-                    return;
-                }
-
-                // Keep the existing role separation.
-                clearAllSessions();
-
-                sessionStorage.setItem("reliefAuthToken", data.token);
-                sessionStorage.setItem("reliefUserLoggedIn", "true");
-                sessionStorage.setItem("reliefUserName", data.user.name || "Relief User");
-                sessionStorage.setItem("reliefUserEmail", data.user.email || "");
-                sessionStorage.setItem("reliefAccountRole", "individual");
-
-                if (data.user.phone) {
-                    sessionStorage.setItem("reliefUserPhone", data.user.phone);
-                }
-
-                showSuccess("Google login successful. Continuing...");
-
-                const pendingRequest =
-                    sessionStorage.getItem("reliefPendingRequest");
-                const loginPurpose =
-                    sessionStorage.getItem("reliefLoginPurpose");
-
-                if (pendingRequest && loginPurpose === "submit_request") {
-                    setTimeout(() => {
-                        window.location.href = "request.html?resumeRequest=true";
-                    }, 500);
-                    return;
-                }
-
-                setTimeout(() => {
-                    window.location.href = "individual-dashboard.html";
-                }, 500);
-
-            } catch (err) {
-                console.error("Google login error:", err);
-                showError("Cannot connect to the server. Please try again.");
-            }
+        if (!result.ok || !data.success || !data.token) {
+            showError(data.message || "Google login failed.");
+            return;
         }
+
+        if (!data.user || data.user.role !== requestedRole) {
+            showError("This Google account does not match the selected role.");
+            return;
+        }
+
+        // NGO GOOGLE LOGIN
+        if (requestedRole === "ngo") {
+
+            clearIndividualSession();
+            clearStaffSession();
+            clearNgoSession();
+
+            // Use the same session keys as normal NGO login.
+            localStorage.setItem("reliefAuthToken", data.token);
+            localStorage.setItem("reliefNgoLoggedIn", "true");
+            localStorage.setItem("reliefNgoId", data.user.id);
+            localStorage.setItem(
+                "reliefNgoName",
+                data.user.name || "Relief Organization"
+            );
+            localStorage.setItem("reliefAccountRole", "ngo");
+
+            showSuccess("Google login successful. Opening NGO dashboard...");
+
+            setTimeout(() => {
+                window.location.href = "ngo-dashboard.html";
+            }, 500);
+
+            return;
+        }
+
+        // INDIVIDUAL GOOGLE LOGIN
+        clearAllSessions();
+
+        sessionStorage.setItem("reliefAuthToken", data.token);
+        sessionStorage.setItem("reliefUserLoggedIn", "true");
+        sessionStorage.setItem(
+            "reliefUserName",
+            data.user.name || "Relief User"
+        );
+        sessionStorage.setItem(
+            "reliefUserEmail",
+            data.user.email || ""
+        );
+        sessionStorage.setItem("reliefAccountRole", "individual");
+
+        if (data.user.phone) {
+            sessionStorage.setItem("reliefUserPhone", data.user.phone);
+        }
+
+        showSuccess("Google login successful. Continuing...");
+
+        const pendingRequest =
+            sessionStorage.getItem("reliefPendingRequest");
+
+        const loginPurpose =
+            sessionStorage.getItem("reliefLoginPurpose");
+
+        if (pendingRequest && loginPurpose === "submit_request") {
+            setTimeout(() => {
+                window.location.href = "request.html?resumeRequest=true";
+            }, 500);
+            return;
+        }
+
+        setTimeout(() => {
+            window.location.href = "individual-dashboard.html";
+        }, 500);
+
+    } catch (error) {
+        console.error("Google login error:", error);
+        showError("Cannot connect to the server. Please try again.");
+    }
+}
+
 
         // Initialize Google's official sign-in button.
         function initializeGoogleSignIn() {

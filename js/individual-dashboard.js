@@ -1148,223 +1148,76 @@ function getAssignedNGO(request) {
        BUILD REQUEST CARD
        ======================================================== */
 
-    function buildRequestCard(
-        request,
-        status
-    ) {
-
-        const requestNumber =
-            firstValue(
-                request.requestNumber,
-                request.id
-            ) || "—";
-
-
-        const location =
-            getLocationName(request);
-
-
-        const state =
-            request.state || "";
-
-
-        const fullLocation =
-            state
-                ? `${location}, ${state}`
-                : location;
-
-
-        const people =
-            getPeopleAffected(request);
-
-
-        const withoutSupply =
-            getWithoutSupply(request);
-
-
-        const relief =
-            getReliefNeeded(request);
-
-
-        const reporter =
-            getReporterName(request);
-
-
-        const phone =
-            getReporterPhone(request);
-
-
-        const situation =
-            getSituation(request);
-
-
-        const coordinates =
-            getRequestCoordinates(request);
-
-
-        const initial =
-            reporter
-                .charAt(0)
-                .toUpperCase();
-
-
-        return `
-
-            <section class="dashboard-card">
-
-                <div class="card-heading">
-
-                    <div>
-
-                        <span class="eyebrow">
-                            YOUR REQUEST
-                        </span>
-
-                        <h2>
-                            Your Emergency Request
-                        </h2>
-
-                        <p>
-                            Everything connected to your
-                            current relief request.
-                        </p>
-
-                    </div>
-
-                </div>
-
-
-                <div class="request-number-box">
-
-                    <span>
-                        REQUEST NUMBER
-                    </span>
-
-                    <strong>
-                        ${escapeHtml(requestNumber)}
-                    </strong>
-
-                </div>
-
-
-                <div class="request-location">
-
-                    <span class="location-pin">
-                        📍
-                    </span>
-
-                    <div>
-
-                        <strong>
-                            ${escapeHtml(fullLocation)}
-                        </strong>
-
-                        ${
-                            coordinates
-                                ? `
-                                    <small>
-                                        ${coordinates.lat.toFixed(5)},
-                                        ${coordinates.lng.toFixed(5)}
-                                    </small>
-                                `
-                                : `
-                                    <small>
-                                        Location coordinates unavailable
-                                    </small>
-                                `
-                        }
-
-                    </div>
-
-                </div>
-
-
-                <div class="request-stats">
-
-                    <div class="stat">
-
-                        <span>
-                            PEOPLE AFFECTED
-                        </span>
-
-                        <strong>
-                            ${escapeHtml(people)}
-                        </strong>
-
-                    </div>
-
-
-                    <div class="stat">
-
-                        <span>
-                            WITHOUT SUPPLY
-                        </span>
-
-                        <strong>
-                            ${escapeHtml(withoutSupply)}
-                        </strong>
-
-                    </div>
-
-
-                    <div class="stat">
-
-                        <span>
-                            RELIEF NEEDED
-                        </span>
-
-                        <strong>
-                            ${escapeHtml(relief)}
-                        </strong>
-
-                    </div>
-
-                </div>
-
-
-                <div class="reporter-box">
-
-                    <div class="reporter-avatar">
-                        ${escapeHtml(initial)}
-                    </div>
-
-                    <div>
-
-                        <strong>
-                            ${escapeHtml(reporter)}
-                        </strong>
-
-                        <span>
-                            Affected Person
-                            ${
-                                phone
-                                    ? ` · ${escapeHtml(phone)}`
-                                    : ""
-                            }
-                        </span>
-
-                    </div>
-
-                </div>
-
-
-                <div class="situation-box">
-
-                    <span>
-                        SITUATION DETAILS
-                    </span>
-
-                    <p>
-                        ${escapeHtml(situation)}
-                    </p>
-
-                </div>
-
-            </section>
-
-        `;
-
-    }
+function buildRequestCard(request, status) {
+
+    const requestNumber = firstValue(
+        request.requestNumber,
+        request.id
+    ) || "—";
+
+    const coordinates = getRequestCoordinates(request);
+
+    const location = coordinates
+        ? `${coordinates.lat.toFixed(5)}, ${coordinates.lng.toFixed(5)}`
+        : getLocationName(request);
+
+    const people = getPeopleAffected(request);
+    const withoutSupply = getWithoutSupply(request);
+
+    return `
+        <section class="request-summary">
+
+            <div class="request-summary-item">
+                <span class="request-summary-label">
+                    Current Request
+                </span>
+
+                <strong class="request-summary-value">
+                    ${escapeHtml(requestNumber)}
+                </strong>
+            </div>
+
+            <div class="request-summary-item">
+                <span class="request-summary-label">
+                    📍 Emergency Location
+                </span>
+
+                <strong class="request-summary-value">
+                    ${escapeHtml(location)}
+                </strong>
+            </div>
+
+            <div class="request-summary-item">
+                <span class="request-summary-label">
+                    People Affected
+                </span>
+
+                <strong class="request-summary-value">
+                    ${escapeHtml(people)}
+                </strong>
+            </div>
+
+            <div class="request-summary-item">
+                <span class="request-summary-label">
+                    Without Supply
+                </span>
+
+                <strong class="request-summary-value">
+                    ${escapeHtml(withoutSupply)}
+                </strong>
+            </div>
+
+            <div>
+                <span class="request-summary-status ${
+                    status.className === "pending" ? "pending" : ""
+                }">
+                    ● ${escapeHtml(status.label)}
+                </span>
+            </div>
+
+        </section>
+    `;
+}
 
 
     /* ========================================================
@@ -1408,83 +1261,47 @@ function getAssignedNGO(request) {
        VERIFIED MAP
        ======================================================== */
 
-    function buildMapSection(
-        request,
-        nearestNGOs
-    ) {
+function buildMapSection(request, nearestNGOs) {
 
-        return `
+    return `
+        <section class="dashboard-card map-card">
 
-            <section class="dashboard-card map-card">
+            <div class="map-heading">
 
-                <div class="card-heading">
+                <h2>Relief Map</h2>
 
-                    <div>
+                <a href="#individualMap">
+                    View map ↗
+                </a>
 
-                        <span class="eyebrow">
-                            LIVE FIELD VIEW
-                        </span>
+            </div>
 
-                        <h2>
-                            Relief Map
-                        </h2>
+            <div
+                id="individualMap"
+                class="individual-map"
+            ></div>
 
-                        <p>
-                            Your location and nearby verified
-                            relief organizations.
-                        </p>
+            <div class="map-legend">
 
-                    </div>
-
+                <div class="legend-item">
+                    <span class="legend-marker individual-marker">
+                        ●
+                    </span>
+                    Your location
                 </div>
 
-
-                <div
-                    id="individualMap"
-                    class="individual-map"
-                ></div>
-
-
-                <div class="map-legend">
-
-                    <div class="legend-item">
-
-                        <span
-                            class="
-                                legend-marker
-                                individual-marker
-                            "
-                        >
-                            ●
-                        </span>
-
-                        Your location
-
-                    </div>
-
-
-                    <div class="legend-item">
-
-                        <span
-                            class="
-                                legend-marker
-                                ngo-marker
-                            "
-                        >
-                            🏠
-                        </span>
-
-                        Verified NGO
-
-                    </div>
-
+                <div class="legend-item">
+                    <span class="legend-marker ngo-marker">
+                        🏠
+                    </span>
+                    Verified NGO
                 </div>
 
-            </section>
+            </div>
 
-        `;
-
-    }
+        </section>
+    `;
+}
 
 
     /* ========================================================
@@ -1572,24 +1389,38 @@ function getIndividualNGOActiveCaseCount(ngoId) {
 
 
 function buildNGOList(nearestNGOs) {
+
     return `
         <section class="dashboard-card full-width nearby-ngo-section">
-            <div class="card-heading nearby-ngo-heading">
+
+            <!-- SECTION HEADER -->
+            <div class="nearby-ngo-heading">
+
                 <div>
                     <span class="eyebrow">RELIEF PARTNERS</span>
+
                     <h2>Nearby Verified NGOs</h2>
-                    <p>Verified organizations closest to your emergency location.</p>
+
+                    <p>
+                        Verified organizations closest to your emergency location.
+                    </p>
                 </div>
 
                 <span class="count-pill">
-                    ${nearestNGOs.length} NEARBY
+                    ${nearestNGOs.length} NEARBY NGO${nearestNGOs.length === 1 ? "" : "S"}
                 </span>
+
             </div>
 
+
+            <!-- NGO CARDS -->
             <div class="ngo-list">
+
                 ${
                     nearestNGOs.length
+
                         ? nearestNGOs.map(ngo => {
+
                             const services = normalizeServices(
                                 firstValue(
                                     ngo.services,
@@ -1598,14 +1429,12 @@ function buildNGOList(nearestNGOs) {
                                     ngo.helpTypes,
                                     ngo.supportedEmergencies
                                 )
-                            )
-                            .map(service =>
+                            ).map(service =>
                                 String(service).replace(
                                     /\b\w/g,
                                     char => char.toUpperCase()
                                 )
-                            )
-                            .join(", ");
+                            );
 
                             const inventory = ngo.inventory || {};
                             const capacity = ngo.capacity || {};
@@ -1667,163 +1496,299 @@ function buildNGOList(nearestNGOs) {
                                     ? "relief partner"
                                     : "distance unavailable";
 
+                            const availabilityClass =
+                                getIndividualNGOAvailabilityClass(
+                                    ngo.availability
+                                );
+
+                            const availabilityLabel =
+                                getIndividualNGOAvailabilityLabel(
+                                    ngo.availability,
+                                    ngo.isAssigned
+                                );
+
+                            const serviceIcons = {
+                                food: "🍴",
+                                water: "💧",
+                                medicine: "✚",
+                                medical: "✚",
+                                shelter: "⌂",
+                                clothing: "👕",
+                                rescue: "🛟"
+                            };
+
                             return `
-                                <article class="ngo-list-item">
-                                    <div class="ngo-icon">🏠</div>
 
-                                    <div class="ngo-main">
-                                        <div class="ngo-identity">
-                                            <strong class="ngo-name">
-                                                ${escapeHtml(
-                                                    ngo.organizationName ||
-                                                    ngo.name ||
-                                                    ngo.ngoName ||
-                                                    "Verified NGO"
-                                                )}
-                                            </strong>
+                                <article class="ngo-profile-card">
 
-                                            <span class="verified">
-                                                ✓ VERIFIED
-                                            </span>
+                                    <!-- NGO IDENTITY ROW -->
+
+                                    <div class="ngo-profile-header">
+
+                                        <div class="ngo-profile-identity">
+
+                                            <div class="ngo-profile-icon">
+                                                🏠
+                                            </div>
+
+                                            <div class="ngo-profile-name">
+
+                                                <div class="ngo-profile-title">
+
+                                                    <h3>
+                                                        ${escapeHtml(
+                                                            ngo.organizationName ||
+                                                            ngo.name ||
+                                                            ngo.ngoName ||
+                                                            "Verified NGO"
+                                                        )}
+                                                    </h3>
+
+                                                    <span class="ngo-verified-badge">
+                                                        ✓ VERIFIED
+                                                    </span>
+
+                                                </div>
+
+                                                <div class="ngo-profile-location">
+                                                    <span>📍</span>
+                                                    ${escapeHtml(location)}
+                                                </div>
+
+                                            </div>
+
                                         </div>
 
-                                        <div class="ngo-location">
-                                            ${escapeHtml(location)}
+
+                                        <div class="ngo-profile-meta">
+
+                                            <div class="ngo-distance-box">
+
+                                                <strong>
+                                                    📍 ${escapeHtml(distanceLabel)}
+                                                </strong>
+
+                                                <span>
+                                                    ${escapeHtml(distanceDescription)}
+                                                </span>
+
+                                                ${
+                                                    Number(ngo.operatingRadius) > 0
+                                                        ? `
+                                                            <small>
+                                                                Service radius:
+                                                                ${escapeHtml(ngo.operatingRadius)} km
+                                                            </small>
+                                                        `
+                                                        : ""
+                                                }
+
+                                            </div>
+
+                                            <div class="ngo-assignment-badge ${ngo.isAssigned ? "assigned" : availabilityClass}">
+
+                                                <span class="ngo-status-dot"></span>
+
+                                                ${escapeHtml(availabilityLabel)}
+
+                                            </div>
+
                                         </div>
 
-                                        ${
-                                            phone
-                                                ? `
-                                                    <div class="ngo-contact"
-                                                         style="margin-top:8px;">
-                                                        <strong>Contact:</strong>
+                                    </div>
+
+
+                                    <!-- CONTACT AND SERVICES -->
+
+                                    <div class="ngo-profile-contact-row">
+
+                                        <div class="ngo-contact-group">
+
+                                            ${
+                                                phone
+                                                    ? `
                                                         <a
+                                                            class="ngo-contact-link"
                                                             href="tel:${escapeHtml(phone)}"
-                                                            style="color:#2f8b52;font-weight:600;text-decoration:none;"
                                                         >
-                                                            ☎ ${escapeHtml(phone)}
+                                                            <span>☎</span>
+                                                            ${escapeHtml(phone)}
                                                         </a>
-                                                    </div>
-                                                `
-                                                : ""
-                                        }
+                                                    `
+                                                    : ""
+                                            }
 
-                                        ${
-                                            email
-                                                ? `
-                                                    <div class="ngo-contact"
-                                                         style="margin-top:5px;">
-                                                        <strong>Email:</strong>
+                                            ${
+                                                email
+                                                    ? `
                                                         <a
+                                                            class="ngo-contact-link"
                                                             href="mailto:${escapeHtml(email)}"
-                                                            style="color:#2f8b52;text-decoration:none;"
                                                         >
+                                                            <span>✉</span>
                                                             ${escapeHtml(email)}
                                                         </a>
-                                                    </div>
-                                                `
-                                                : ""
-                                        }
+                                                    `
+                                                    : ""
+                                            }
+
+                                        </div>
+
 
                                         ${
-                                            services
+                                            services.length
                                                 ? `
-                                                    <div class="ngo-services">
-                                                        <span class="ngo-detail-label">
-                                                            Services
-                                                        </span>
-                                                        <span>${escapeHtml(services)}</span>
+                                                    <div class="ngo-profile-services">
+
+                                                        <strong>Services:</strong>
+
+                                                        <div class="ngo-service-tags">
+
+                                                            ${services.map(service => {
+
+                                                                const icon =
+                                                                    serviceIcons[service.toLowerCase()] || "•";
+
+                                                                return `
+                                                                    <span class="ngo-service-tag">
+                                                                        <span>${icon}</span>
+                                                                        ${escapeHtml(service)}
+                                                                    </span>
+                                                                `;
+
+                                                            }).join("")}
+
+                                                        </div>
+
                                                     </div>
                                                 `
                                                 : ""
                                         }
 
-                                        <div class="ngo-capacity-status ${getIndividualNGOAvailabilityClass(ngo.availability, ngo.isAssigned)}">
-                                            <span class="ngo-status-dot"></span>
-                                            ${escapeHtml(
-                                                getIndividualNGOAvailabilityLabel(
-                                                    ngo.availability,
-                                                    ngo.isAssigned
-                                                )
-                                            )}
-                                        </div>
+                                    </div>
 
-                                        <div class="ngo-capacity-grid">
-                                            <div class="ngo-capacity-stat">
+
+                                    <!-- CAPACITY AND INVENTORY -->
+
+                                    <div class="ngo-profile-bottom">
+
+                                        <div class="ngo-profile-stats">
+
+                                            <div class="ngo-profile-stat stat-cases">
+
+                                                <span class="ngo-stat-icon">♧</span>
+
                                                 <strong>${activeCases}</strong>
-                                                <span class="ngo-stat-label">
-                                                    Active cases
-                                                </span>
+
+                                                <span>Active cases</span>
+
                                             </div>
 
-                                            <div class="ngo-capacity-stat">
+
+                                            <div class="ngo-profile-stat stat-volunteers">
+
+                                                <span class="ngo-stat-icon">♙</span>
+
                                                 <strong>${volunteersAvailable}</strong>
-                                                <span class="ngo-stat-label">
-                                                    Volunteers
-                                                </span>
+
+                                                <span>Volunteers</span>
+
                                             </div>
 
-                                            <div class="ngo-capacity-stat">
+
+                                            <div class="ngo-profile-stat stat-vehicles">
+
+                                                <span class="ngo-stat-icon">🚚</span>
+
                                                 <strong>${vehiclesAvailable}</strong>
-                                                <span class="ngo-stat-label">
-                                                    Vehicles
-                                                </span>
+
+                                                <span>Vehicles</span>
+
                                             </div>
+
                                         </div>
+
 
                                         ${
                                             inventory.medicine != null ||
                                             inventory.foodPackets != null ||
                                             inventory.waterUnits != null
-                                                ? `
-                                                    <div class="ngo-capacity-details">
-                                                        <span class="ngo-detail-label">
-                                                            Reported stock
-                                                        </span>
 
-                                                        <div class="ngo-inventory-items">
+                                                ? `
+
+                                                    <div class="ngo-profile-stock">
+
+                                                        <div class="ngo-stock-heading">
+                                                            <span>◇</span>
+                                                            REPORTED STOCK
+                                                        </div>
+
+                                                        <div class="ngo-stock-items">
+
                                                             ${
                                                                 inventory.medicine != null
-                                                                    ? `<span>Medicine: ${escapeHtml(inventory.medicine)}</span>`
+                                                                    ? `
+                                                                        <span class="ngo-stock-item">
+                                                                            <b>✚</b>
+                                                                            Medicine:
+                                                                            ${escapeHtml(inventory.medicine)}
+                                                                        </span>
+                                                                    `
                                                                     : ""
                                                             }
 
                                                             ${
                                                                 inventory.foodPackets != null
-                                                                    ? `<span>Food: ${escapeHtml(inventory.foodPackets)}</span>`
+                                                                    ? `
+                                                                        <span class="ngo-stock-item">
+                                                                            <b>▤</b>
+                                                                            Food:
+                                                                            ${escapeHtml(inventory.foodPackets)}
+                                                                        </span>
+                                                                    `
                                                                     : ""
                                                             }
 
                                                             ${
                                                                 inventory.waterUnits != null
-                                                                    ? `<span>Water: ${escapeHtml(inventory.waterUnits)}</span>`
+                                                                    ? `
+                                                                        <span class="ngo-stock-item">
+                                                                            <b>💧</b>
+                                                                            Water:
+                                                                            ${escapeHtml(inventory.waterUnits)}
+                                                                        </span>
+                                                                    `
                                                                     : ""
                                                             }
+
                                                         </div>
+
+                                                    </div>
+
+                                                `
+                                                : `
+                                                    <div class="ngo-profile-stock ngo-stock-empty">
+
+                                                        <div class="ngo-stock-heading">
+                                                            REPORTED STOCK
+                                                        </div>
+
+                                                        <span>
+                                                            Stock information not available.
+                                                        </span>
+
                                                     </div>
                                                 `
-                                                : ""
                                         }
+
                                     </div>
 
-                                    <div class="ngo-distance">
-                                        <strong>${escapeHtml(distanceLabel)}</strong>
-                                        <span>${escapeHtml(distanceDescription)}</span>
-
-                                        ${
-                                            Number(ngo.operatingRadius) > 0
-                                                ? `
-                                                    <span class="ngo-radius">
-                                                        Service radius:
-                                                        ${escapeHtml(ngo.operatingRadius)} km
-                                                    </span>
-                                                `
-                                                : ""
-                                        }
-                                    </div>
                                 </article>
+
                             `;
+
                         }).join("")
+
                         : `
                             <div class="empty-mini">
                                 No verified NGOs with valid location coordinates
@@ -1831,7 +1796,9 @@ function buildNGOList(nearestNGOs) {
                             </div>
                         `
                 }
+
             </div>
+
         </section>
     `;
 }
@@ -1839,220 +1806,244 @@ function buildNGOList(nearestNGOs) {
     /* ========================================================
        COORDINATION SECTION
        ======================================================== */
-function buildCoordinationSection(
-    request
-) {
-
-    const tracking =
-        getTrackedNGOResponse(
-            request
-        );
 
 
-    if (!tracking) {
+function buildCoordinationSection(request) {
 
-        return `
-            <section class="relief-tracking-card">
+    const tracking = getTrackedNGOResponse(request);
 
-                <div class="tracking-current-status">
+    const currentStatus = tracking?.status || "";
 
-                    <span>
-                        CURRENT STATUS
-                    </span>
+    const normalizedStatus =
+        currentStatus === "delivered"
+            ? "reached"
+            : currentStatus;
+
+    const currentIndex =
+        INDIVIDUAL_TRACKING_STEPS.indexOf(normalizedStatus);
+
+    const timeline = Array.isArray(tracking?.timeline)
+        ? tracking.timeline
+        : [];
+
+    const timelineHTML = INDIVIDUAL_TRACKING_STEPS.map(
+        (step, index) => {
+
+            const completed = index <= currentIndex;
+
+            const timelineItem = timeline.find(
+                item => item.status === step
+            );
+
+            const timestamp = timelineItem
+                ? formatIndividualTrackingTime(
+                    timelineItem.timestamp
+                )
+                : "";
+
+            const isCurrent = index === currentIndex;
+
+            return `
+                <div class="progress-step
+                    ${completed ? "completed" : ""}
+                    ${isCurrent ? "current" : ""}">
+
+                    <div class="progress-node">
+                        ${completed ? "✓" : index + 1}
+                    </div>
 
                     <strong>
-                        WAITING FOR NGO RESPONSE
+                        ${escapeHtml(
+                            INDIVIDUAL_TRACKING_LABELS[step]
+                        )}
                     </strong>
 
+                    <small>
+                        ${timestamp
+                            ? escapeHtml(timestamp)
+                            : isCurrent
+                                ? "In Progress"
+                                : "—"
+                        }
+                    </small>
+
                 </div>
+            `;
+        }
+    ).join("");
+
+    return `
+        <section class="assistance-progress">
+
+            <h2>Assistance Progress</h2>
+
+            <div class="progress-timeline">
+                ${timelineHTML}
+            </div>
+
+        </section>
+    `;
+}
 
 
-                <p>
-                    Your request has been verified.
-                    An NGO can now respond to provide
-                    assistance.
+
+function buildAssignedNGOCard(request, nearestNGOs) {
+
+    const tracking = getTrackedNGOResponse(request);
+
+    const assignedNGO =
+        nearestNGOs.find(ngo => ngo.isAssigned) ||
+        getAssignedNGO(request) ||
+        request.trackingNGODetails ||
+        null;
+
+    if (!assignedNGO) {
+
+        return `
+            <section class="assigned-partner">
+
+                <h2>Assigned Relief Partner</h2>
+
+                <p style="font-size:12px;color:#64758a;">
+                    No relief partner has been assigned yet.
+                    We will display the NGO details once an
+                    assignment is available.
                 </p>
 
             </section>
         `;
     }
 
+    const name =
+        assignedNGO.organizationName ||
+        assignedNGO.name ||
+        assignedNGO.ngoName ||
+        tracking?.ngoName ||
+        request.trackingNgoName ||
+        "Assigned NGO";
 
-    const currentStatus =
-        tracking.status ||
-        "accepted";
+    const location = [
+        assignedNGO.city,
+        assignedNGO.state
+    ].filter(Boolean).join(", ") ||
+        assignedNGO.address ||
+        assignedNGO.locationName ||
+        "Location unavailable";
 
+    const phone =
+        assignedNGO.phone ||
+        assignedNGO.contactNumber ||
+        "";
 
-    const currentIndex =
-        INDIVIDUAL_TRACKING_STEPS.indexOf(
-            currentStatus
-        );
+    const email =
+        assignedNGO.email || "";
 
-
-    const timeline =
-        Array.isArray(
-            tracking.timeline
+    const services = normalizeServices(
+        firstValue(
+            assignedNGO.services,
+            assignedNGO.availableServices,
+            assignedNGO.serviceTypes,
+            assignedNGO.helpTypes,
+            assignedNGO.supportedEmergencies
         )
-            ? tracking.timeline
-            : [];
+    );
 
-
-    const timelineHTML =
-        INDIVIDUAL_TRACKING_STEPS
-            .map(
-                (
-                    step,
-                    index
-                ) => {
-
-                    const completed =
-                        index <= currentIndex;
-
-
-                    const timelineItem =
-                        timeline.find(
-                            item =>
-                                item.status ===
-                                step
-                        );
-
-
-                    const timestamp =
-                        timelineItem
-                            ? formatIndividualTrackingTime(
-                                timelineItem.timestamp
-                            )
-                            : "";
-
-
-                    return `
-                        <div
-                            class="
-                                tracking-step
-                                ${
-                                    completed
-                                        ? "completed"
-                                        : ""
-                                }
-                                ${
-                                    step === currentStatus
-                                        ? "current"
-                                        : ""
-                                }
-                            "
-                        >
-
-                            <div class="tracking-node">
-
-                                ${
-                                    completed
-                                        ? "✓"
-                                        : index + 1
-                                }
-
-                            </div>
-
-
-                            <div class="tracking-content">
-
-                                <strong>
-                                    ${
-                                        INDIVIDUAL_TRACKING_LABELS[
-                                            step
-                                        ]
-                                    }
-                                </strong>
-
-
-                                ${
-                                    timestamp
-                                        ? `
-                                            <div class="tracking-updated">
-                                                ${timestamp}
-                                            </div>
-                                          `
-                                        : ""
-                                }
-
-                            </div>
-
-                        </div>
-                    `;
-                }
-            )
-            .join("");
-
+    const distance =
+        assignedNGO.distance != null &&
+        Number.isFinite(Number(assignedNGO.distance))
+            ? `${Number(assignedNGO.distance).toFixed(1)} km`
+            : "";
 
     return `
-        <section class="relief-tracking-card">
+        <section class="assigned-partner">
 
-            <div class="tracking-partner">
+            <h2>Assigned Relief Partner</h2>
 
-                <div>
+            <div class="assigned-partner-card">
 
-                    <span>
-                        ASSISTANCE PARTNER
-                    </span>
+                <div class="assigned-partner-main">
 
-                    <h3>
-                        ${
-                            tracking.ngoName ||
-request.trackingNgoName ||
-"NGO Partner"
-                        }
-                    </h3>
+                    <div class="assigned-partner-icon">
+                        🏠
+                    </div>
+
+                    <div>
+
+                        <div class="assigned-partner-name">
+                            ${escapeHtml(name)}
+
+                            <span class="assigned-verified">
+                                ✓ Verified
+                            </span>
+                        </div>
+
+                        <div class="assigned-partner-location">
+                            ${escapeHtml(location)}
+                        </div>
+
+                    </div>
 
                 </div>
 
-            </div>
-
-
-            <div class="tracking-current-status">
-
-                <span>
-                    CURRENT STATUS
-                </span>
-
-                <strong>
-                    ${
-                        INDIVIDUAL_TRACKING_LABELS[
-                            currentStatus
-                        ]
-                    }
-                </strong>
+                ${
+                    distance
+                        ? `
+                            <div class="assigned-distance">
+                                📍 ${escapeHtml(distance)}
+                                <small>from your location</small>
+                            </div>
+                        `
+                        : ""
+                }
 
             </div>
 
+            <div class="assigned-contact">
 
-            <div class="relief-tracking-timeline">
+                ${
+                    phone
+                        ? `
+                            <span>
+                                ☎
+                                <a href="tel:${escapeHtml(phone)}">
+                                    ${escapeHtml(phone)}
+                                </a>
+                            </span>
+                        `
+                        : ""
+                }
 
-                ${timelineHTML}
+                ${
+                    email
+                        ? `
+                            <span>
+                                ✉
+                                <a href="mailto:${escapeHtml(email)}">
+                                    ${escapeHtml(email)}
+                                </a>
+                            </span>
+                        `
+                        : ""
+                }
 
             </div>
-
 
             ${
-                Object.keys(
-                    request.ngoResponses || {}
-                ).length > 1
+                services.length
                     ? `
-                        <div class="additional-response-note">
-
-                            Multiple NGOs have responded.
-                            Your live tracking follows
-                            ${
-                                request.trackingNgoName ||
-                                "the tracking NGO"
-                            }.
-
+                        <div class="assigned-services">
+                            <strong>Services:</strong>
+                            ${escapeHtml(services.join(", "))}
                         </div>
-                      `
+                    `
                     : ""
             }
 
         </section>
     `;
 }
+
+
        /* ========================================================
        REVIEW SECTION
        ======================================================== */
@@ -2227,104 +2218,79 @@ function buildReviewSection(
        RENDER
        ======================================================== */
 
-    async function render() {
-        currentRequest = await findUserRequest();
+async function render() {
 
-        const content =
-            document.getElementById(
-                "dashboardContent"
-            );
+    currentRequest = await findUserRequest();
 
+    const content = document.getElementById(
+        "dashboardContent"
+    );
 
-        if (!content) {
-            return;
-        }
+    if (!content) return;
 
+    if (!currentRequest) {
 
-        currentRequest = await findUserRequest();
+        content.innerHTML = `
+            <section class="empty-state">
 
+                <div class="empty-icon">!</div>
 
-        if (!currentRequest) {
+                <h2>No emergency request found</h2>
 
-            content.innerHTML = `
+                <p>
+                    We could not find an emergency request
+                    connected to this account.
+                </p>
 
-                <section class="empty-state">
+            </section>
+        `;
 
-                    <div class="empty-icon">
-                        !
-                    </div>
+        return;
+    }
 
-                    <h2>
-                        No emergency request found
-                    </h2>
+    const status = getStatus(currentRequest);
 
-                    <p>
-                        We could not find an emergency
-                        request connected to this account.
-                    </p>
+    const requestCard = buildRequestCard(
+        currentRequest,
+        status
+    );
 
-                </section>
+    /*
+     * IMPORTANT:
+     * Do not display NGO information before verification.
+     */
 
-            `;
+    const isVerified =
+        currentRequest.verified === true ||
+        currentRequest.verificationStatus === "verified";
 
-            return;
-        }
+    if (!isVerified) {
 
+        content.innerHTML = `
 
-        const status =
-            getStatus(currentRequest);
+            ${requestCard}
 
+            <div class="dashboard-grid">
 
-        const requestCard =
-            buildRequestCard(
-                currentRequest,
-                status
-            );
+                <div class="dashboard-left-column">
 
+                    <section class="pending-dashboard-card">
 
-        /*
-         * =====================================================
-         * IMPORTANT VERIFICATION GATE
-         *
-         * DO NOT LOAD NGO DATA HERE IF NOT VERIFIED.
-         * =====================================================
-         */
+                        <strong>
+                            ⏳ Waiting for Control Room Verification
+                        </strong>
 
-        const isVerified =
-    currentRequest.verified === true ||
-    currentRequest.verificationStatus === "verified";
+                        <p>
+                            Your emergency request is being reviewed.
+                            Verified NGO details and relief coordination
+                            will become available after verification.
+                        </p>
 
-if (!isVerified) {
+                    </section>
 
-            content.innerHTML = `
+                </div>
 
-                <section class="
-                    dashboard-status
-                    pending
-                ">
-
-                    <div>
-
-                        <span class="eyebrow">
-                            CURRENT REQUEST
-                        </span>
-
-                        <h2>
-                            Your request is being reviewed
-                        </h2>
-
-                    </div>
-
-                    <span class="status-pill">
-                        PENDING VERIFICATION
-                    </span>
-
-                </section>
-
-
-                <div class="dashboard-grid">
-
-                    ${requestCard}
+                <div class="dashboard-right-column">
 
                     <section class="dashboard-card">
 
@@ -2335,172 +2301,214 @@ if (!isVerified) {
                             </span>
 
                             <h2>
-                                Waiting for Control Room verification
+                                Relief coordination pending
                             </h2>
 
                             <p>
-                                Your location and request have
-                                been submitted successfully.
+                                The Control Room is reviewing
+                                your emergency request.
                             </p>
 
                         </div>
-
-
-                        ${buildPendingSection()}
 
                     </section>
 
                 </div>
 
-            `;
+            </div>
 
-            return;
-        }
+        `;
 
-
-        /*
-         * =====================================================
-         * VERIFIED REQUEST
-         *
-         * ONLY NOW do we calculate/load NGOs.
-         * =====================================================
-         */
-const nearestNGOs =
-    getNearestVerifiedNGOs(currentRequest);
+        return;
+    }
 
 
-    
+    /*
+     * VERIFIED REQUEST
+     * Existing NGO calculation logic is preserved.
+     */
 
-const tracking = getTrackedNGOResponse(currentRequest);
+    const nearestNGOs =
+        getNearestVerifiedNGOs(currentRequest);
 
-const assignedNGOName =
-    currentRequest.trackingNgoName ||
-    tracking?.ngoName ||
-    "Assigned NGO";
+    const tracking =
+        getTrackedNGOResponse(currentRequest);
 
-const assignedCoordinates =
-    currentRequest.trackingNgoCoordinates;
+    const assignedNGOName =
+        currentRequest.trackingNgoName ||
+        tracking?.ngoName ||
+        "Assigned NGO";
 
+    const assignedCoordinates =
+        currentRequest.trackingNgoCoordinates;
 
-const ngoDetails = currentRequest.trackingNGODetails || {};
+    const ngoDetails =
+        currentRequest.trackingNGODetails || {};
 
-const assignedNGO = {
-    ...ngoDetails,
+    const assignedNGO = {
 
-    id: currentRequest.trackingNgoId,
-    name: ngoDetails.name || currentRequest.trackingNgoName || "Assigned NGO",
-    organizationName: ngoDetails.name || currentRequest.trackingNgoName || "Assigned NGO",
+        ...ngoDetails,
 
-    // Always use the latest backend capacity and inventory.
-    capacity: {
-        volunteersAvailable: Number(
-            ngoDetails.capacity?.volunteersAvailable ?? 0
-        ),
-        vehiclesAvailable: Number(
-            ngoDetails.capacity?.vehiclesAvailable ?? 0
-        )
-    },
+        id: currentRequest.trackingNgoId,
 
-    inventory: ngoDetails.inventory || {},
+        name:
+            ngoDetails.name ||
+            currentRequest.trackingNgoName ||
+            "Assigned NGO",
 
-    latitude: assignedCoordinates?.latitude,
-    longitude: assignedCoordinates?.longitude,
+        organizationName:
+            ngoDetails.name ||
+            currentRequest.trackingNgoName ||
+            "Assigned NGO",
 
-    location: assignedCoordinates
-        ? {
-            latitude: assignedCoordinates.latitude,
-            longitude: assignedCoordinates.longitude
-        }
-        : null,
+        capacity: {
 
-    isAssigned: true,
-    isVerified: true
-};
+            volunteersAvailable: Number(
+                ngoDetails.capacity?.volunteersAvailable ?? 0
+            ),
 
-const assignedIndex = nearestNGOs.findIndex(ngo =>
-    String(ngo.id || ngo._id) ===
-    String(assignedNGO.id)
-);
-
-const assignedNGOForDisplay = {
-    ...(assignedIndex >= 0 ? nearestNGOs[assignedIndex] : {}),
-    ...assignedNGO,
-
-    capacity: {
-        volunteersAvailable: Number(
-            ngoDetails.capacity?.volunteersAvailable ?? 0
-        ),
-        vehiclesAvailable: Number(
-            ngoDetails.capacity?.vehiclesAvailable ?? 0
-        )
-    },
-
-    inventory: ngoDetails.inventory || {}
-};
-
-if (assignedIndex >= 0) {
-    nearestNGOs[assignedIndex] = assignedNGOForDisplay;
-} else if (assignedNGO.id) {
-    const emergencyCoordinates = getRequestCoordinates(currentRequest);
-
-    const ngoCoordinates = getNGOCoordinates({
-        ...assignedNGO,
-        latitude: assignedCoordinates?.latitude,
-        longitude: assignedCoordinates?.longitude
-    });
-
-    const assignedDistance =
-        emergencyCoordinates && ngoCoordinates
-            ? distanceKm(
-                emergencyCoordinates.lat,
-                emergencyCoordinates.lng,
-                ngoCoordinates.lat,
-                ngoCoordinates.lng
+            vehiclesAvailable: Number(
+                ngoDetails.capacity?.vehiclesAvailable ?? 0
             )
-            : null;
 
-    nearestNGOs.unshift({
-        ...assignedNGOForDisplay,
-        mapLat: ngoCoordinates?.lat,
-        mapLng: ngoCoordinates?.lng,
-        distance: assignedDistance,
-        withinRadius: true,
-        isAssigned: true
-    });
-}
+        },
 
-        content.innerHTML = `
+        inventory: ngoDetails.inventory || {},
 
-            <section class="
-                dashboard-status
-                ${status.className}
-            ">
+        latitude: assignedCoordinates?.latitude,
+        longitude: assignedCoordinates?.longitude,
 
-                <div>
+        location: assignedCoordinates
+            ? {
+                latitude: assignedCoordinates.latitude,
+                longitude: assignedCoordinates.longitude
+            }
+            : null,
 
-                    <span class="eyebrow">
-                        CURRENT REQUEST
-                    </span>
+        isAssigned: true,
+        isVerified: true
 
-                    <h2>
-                        ${escapeHtml(status.title)}
-                    </h2>
-
-                </div>
-
-                <span class="status-pill">
-                    ${escapeHtml(status.label)}
-                </span>
-
-            </section>
+    };
 
 
-            <div class="dashboard-grid">
+    const assignedIndex = nearestNGOs.findIndex(ngo =>
 
-                ${requestCard}
+        String(ngo.id || ngo._id) ===
+        String(assignedNGO.id)
+
+    );
+
+
+    const assignedNGOForDisplay = {
+
+        ...(assignedIndex >= 0
+            ? nearestNGOs[assignedIndex]
+            : {}),
+
+        ...assignedNGO,
+
+        capacity: {
+
+            volunteersAvailable: Number(
+                ngoDetails.capacity?.volunteersAvailable ?? 0
+            ),
+
+            vehiclesAvailable: Number(
+                ngoDetails.capacity?.vehiclesAvailable ?? 0
+            )
+
+        },
+
+        inventory: ngoDetails.inventory || {}
+
+    };
+
+
+    if (assignedIndex >= 0) {
+
+        nearestNGOs[assignedIndex] =
+            assignedNGOForDisplay;
+
+    } else if (assignedNGO.id) {
+
+        const emergencyCoordinates =
+            getRequestCoordinates(currentRequest);
+
+        const ngoCoordinates =
+            getNGOCoordinates({
+
+                ...assignedNGO,
+
+                latitude: assignedCoordinates?.latitude,
+                longitude: assignedCoordinates?.longitude
+
+            });
+
+        const assignedDistance =
+            emergencyCoordinates && ngoCoordinates
+                ? distanceKm(
+                    emergencyCoordinates.lat,
+                    emergencyCoordinates.lng,
+                    ngoCoordinates.lat,
+                    ngoCoordinates.lng
+                )
+                : null;
+
+        nearestNGOs.unshift({
+
+            ...assignedNGOForDisplay,
+
+            mapLat: ngoCoordinates?.lat,
+            mapLng: ngoCoordinates?.lng,
+
+            distance: assignedDistance,
+
+            withinRadius: true,
+            isAssigned: true
+
+        });
+
+    }
+
+
+    /*
+     * MAIN DASHBOARD LAYOUT
+     */
+
+    const coordinates =
+        getRequestCoordinates(currentRequest);
+
+    content.innerHTML = `
+
+        <!-- CURRENT REQUEST SUMMARY -->
+
+        ${requestCard}
+
+
+        <!-- MAIN TWO COLUMN DASHBOARD -->
+
+        <div class="dashboard-grid">
+
+            <!-- LEFT COLUMN -->
+
+            <div class="dashboard-left-column">
+
+                ${buildCoordinationSection(currentRequest)}
+
+                ${buildAssignedNGOCard(
+                    currentRequest,
+                    nearestNGOs
+                )}
+
+            </div>
+
+
+            <!-- RIGHT COLUMN -->
+
+            <div class="dashboard-right-column">
 
                 ${
-                    getRequestCoordinates(currentRequest)
+                    coordinates
                         ? buildMapSection(
                             currentRequest,
                             nearestNGOs
@@ -2510,17 +2518,11 @@ if (assignedIndex >= 0) {
 
                                 <div class="card-heading">
 
-                                    <span class="eyebrow">
-                                        LIVE FIELD VIEW
-                                    </span>
-
-                                    <h2>
-                                        Relief Map
-                                    </h2>
+                                    <h2>Relief Map</h2>
 
                                     <p>
-                                        Location coordinates are
-                                        not available for this request.
+                                        Emergency location coordinates
+                                        are not available.
                                     </p>
 
                                 </div>
@@ -2531,28 +2533,42 @@ if (assignedIndex >= 0) {
 
             </div>
 
-
-            ${buildNGOList(nearestNGOs)}
-
-
-            ${buildCoordinationSection(currentRequest)}
+        </div>
 
 
-            ${buildReviewSection(currentRequest)}
+        <!-- OTHER VERIFIED RELIEF PARTNERS -->
 
-        `;
+        ${buildNGOList(nearestNGOs)}
 
+
+        <!-- ASSISTANCE CONFIRMATION AND REVIEW -->
+
+        ${buildReviewSection(currentRequest)}
+
+    `;
+
+
+    /*
+     * INITIALIZE EXISTING LEAFLET MAP
+     */
+
+    if (coordinates) {
 
         initializeMap(
             currentRequest,
             nearestNGOs
         );
 
-
-        attachReviewEvents();
-
     }
 
+
+    /*
+     * PRESERVE EXISTING REVIEW EVENTS
+     */
+
+    attachReviewEvents();
+
+}
 
     /* ========================================================
        MAP
