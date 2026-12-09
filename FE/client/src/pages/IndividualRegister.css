@@ -1,0 +1,707 @@
+
+        /* =====================================================
+           PAGE
+           ===================================================== */
+
+        .individual-register-page {
+
+            min-height: calc(100vh - 70px);
+
+            padding: 70px 20px 90px;
+
+            background:
+
+                radial-gradient(
+                    circle at 10% 10%,
+                    rgba(180, 59, 50, 0.07),
+                    transparent 28%
+                ),
+
+                radial-gradient(
+                    circle at 90% 80%,
+                    rgba(7, 21, 37, 0.05),
+                    transparent 30%
+                ),
+
+                var(--paper);
+
+        }
+
+
+        .individual-register-wrapper {
+
+            width: 100%;
+
+            max-width: 1080px;
+
+            margin: 0 auto;
+
+        }
+
+
+        /* =====================================================
+           HERO
+           ===================================================== */
+
+        .individual-register-hero {
+
+            text-align: center;
+
+            max-width: 720px;
+
+            margin: 0 auto 50px;
+
+        }
+
+
+        .individual-register-kicker {
+
+            color: var(--red);
+
+            font-size: 10px;
+
+            font-weight: 800;
+
+            letter-spacing: 2px;
+
+            margin-bottom: 18px;
+
+        }
+
+
+        .individual-register-hero h1 {
+
+            margin: 0;
+
+            color: var(--ink);
+
+            font-family:
+                var(--font-display);
+
+            font-size: clamp(
+                42px,
+                6vw,
+                68px
+            );
+
+            line-height: 0.98;
+
+            letter-spacing: -2px;
+
+        }
+
+
+        .individual-register-hero h1 em {
+
+            color: var(--red);
+
+            font-weight: 500;
+
+        }
+
+
+        .individual-register-hero p {
+
+            max-width: 620px;
+
+            margin: 22px auto 0;
+
+            color: var(--muted);
+
+            font-size: 16px;
+
+            line-height: 1.8;
+
+        }
+
+
+        /* =====================================================
+           LAYOUT
+           ===================================================== */
+
+        .individual-register-layout {
+
+            display: grid;
+
+            grid-template-columns:
+                minmax(0, 1.6fr)
+                minmax(280px, 0.7fr);
+
+            gap: 25px;
+
+            align-items: start;
+
+        }
+
+
+        /* =====================================================
+           FORM CARD
+           ===================================================== */
+
+        .individual-register-card {
+
+            background: #fffdf8;
+
+            border: 1px solid var(--line);
+
+            padding: 42px;
+
+            box-shadow:
+                0 25px 70px
+                rgba(7, 21, 37, 0.07);
+
+        }
+
+
+        /* =====================================================
+           FORM SECTIONS
+           ===================================================== */
+
+        .individual-form-section {
+
+            margin-bottom: 38px;
+
+        }
+
+
+        .individual-form-section:last-of-type {
+
+            margin-bottom: 25px;
+
+        }
+
+
+        .individual-section-heading {
+
+            display: flex;
+
+            align-items: flex-start;
+
+            gap: 13px;
+
+            margin-bottom: 24px;
+
+        }
+
+
+        .individual-section-number {
+
+            flex-shrink: 0;
+
+            width: 29px;
+
+            height: 29px;
+
+            display: grid;
+
+            place-items: center;
+
+            border-radius: 50%;
+
+            background: var(--ink);
+
+            color: white;
+
+            font-size: 9px;
+
+            font-weight: 800;
+
+        }
+
+
+        .individual-section-heading h2 {
+
+            margin: 0;
+
+            color: var(--ink);
+
+            font-family:
+                var(--font-display);
+
+            font-size: 23px;
+
+            line-height: 1.1;
+
+        }
+
+
+        .individual-section-heading p {
+
+            margin: 5px 0 0;
+
+            color: var(--muted);
+
+            font-size: 13px;
+
+        }
+
+
+        /* =====================================================
+           FORM GRID
+           ===================================================== */
+
+        .individual-form-grid {
+
+            display: grid;
+
+            grid-template-columns:
+                1fr 1fr;
+
+            gap: 18px 14px;
+
+        }
+
+
+        .individual-field.full {
+
+            grid-column: 1 / -1;
+
+        }
+
+
+        .individual-field label {
+
+            display: block;
+
+            margin-bottom: 7px;
+
+            color: var(--ink);
+
+            font-size: 10px;
+
+            font-weight: 800;
+
+            letter-spacing: .8px;
+
+            text-transform: uppercase;
+
+        }
+
+
+        .individual-required {
+
+            color: var(--red);
+
+        }
+
+
+        .individual-field input,
+        .individual-field select {
+
+            width: 100%;
+
+            padding: 14px;
+
+            border: 1px solid #d8d2c7;
+
+            background: #fff;
+
+            color: var(--ink);
+
+            font-family:
+                var(--font-body);
+
+            font-size: 15px;
+
+            outline: none;
+
+            transition:
+                border-color .2s ease,
+                box-shadow .2s ease;
+
+        }
+
+
+        .individual-field input:focus,
+        .individual-field select:focus {
+
+            border-color: var(--red);
+
+            box-shadow:
+                0 0 0 3px
+                rgba(180, 59, 50, .08);
+
+        }
+
+
+        .individual-field small {
+
+            display: block;
+
+            margin-top: 6px;
+
+            color: #8a939a;
+
+            font-size: 12px;
+
+            line-height: 1.5;
+
+        }
+
+
+        /* =====================================================
+           PASSWORD NOTE
+           ===================================================== */
+
+        .individual-password-note {
+
+            margin-top: 7px;
+
+            color: #89939c;
+
+            font-size: 12px;
+
+            line-height: 1.5;
+
+        }
+
+
+        /* =====================================================
+           CONSENT
+           ===================================================== */
+
+        .individual-consent {
+
+            display: flex;
+
+            align-items: flex-start;
+
+            gap: 10px;
+
+            margin: 20px 0;
+
+            color: var(--muted);
+
+            font-size: 13px;
+
+            line-height: 1.6;
+
+        }
+
+
+        .individual-consent input {
+
+            margin-top: 3px;
+
+            accent-color: var(--red);
+
+        }
+
+
+        /* =====================================================
+           REGISTER BUTTON
+           ===================================================== */
+
+        .individual-register-button {
+
+            width: 100%;
+
+            border: none;
+
+            padding: 16px;
+
+            background: var(--ink);
+
+            color: white;
+
+            font-family:
+                var(--font-body);
+
+            font-size: 10px;
+
+            font-weight: 800;
+
+            letter-spacing: 1px;
+
+            cursor: pointer;
+
+            transition:
+                background .2s ease,
+                transform .2s ease;
+
+        }
+
+
+        .individual-register-button:hover {
+
+            background: var(--red);
+
+            transform:
+                translateY(-2px);
+
+        }
+
+
+        /* =====================================================
+           RESULT MESSAGE
+           ===================================================== */
+
+        .individual-register-result {
+
+            display: none;
+
+            margin-top: 18px;
+
+            padding: 14px 16px;
+
+            font-size: 13px;
+
+            line-height: 1.6;
+
+        }
+
+
+        .individual-register-result.show {
+
+            display: block;
+
+        }
+
+
+        .individual-register-result.success {
+
+            border-left:
+                3px solid #3b9254;
+
+            background: #e9f4eb;
+
+            color: #286439;
+
+        }
+
+
+        .individual-register-result.error {
+
+            border-left:
+                3px solid var(--red);
+
+            background: #f9ece9;
+
+            color: #8d2922;
+
+        }
+
+
+        /* =====================================================
+           INFORMATION PANEL
+           ===================================================== */
+
+        .individual-register-info {
+
+            position: sticky;
+
+            top: 100px;
+
+            background: var(--ink);
+
+            color: white;
+
+            padding: 35px;
+
+            overflow: hidden;
+
+        }
+
+
+        .individual-register-info::before {
+
+            content: "";
+
+            position: absolute;
+
+            width: 190px;
+
+            height: 190px;
+
+            border-radius: 50%;
+
+            right: -100px;
+
+            top: -80px;
+
+            background:
+                rgba(180, 59, 50, .25);
+
+        }
+
+
+        .individual-info-icon {
+
+            position: relative;
+
+            width: 48px;
+
+            height: 48px;
+
+            display: grid;
+
+            place-items: center;
+
+            background: var(--red);
+
+            font-size: 20px;
+
+            margin-bottom: 25px;
+
+        }
+
+
+        .individual-register-info h2 {
+
+            position: relative;
+
+            margin: 0 0 14px;
+
+            font-family:
+                var(--font-display);
+
+            font-size: 30px;
+
+            line-height: 1.05;
+
+        }
+
+
+        .individual-register-info p {
+
+            position: relative;
+
+            color: #bdc7cf;
+
+            font-size: 14px;
+
+            line-height: 1.7;
+
+        }
+
+
+        .individual-info-list {
+
+            position: relative;
+
+            margin-top: 28px;
+
+            padding-top: 23px;
+
+            border-top:
+                1px solid
+                rgba(255,255,255,.14);
+
+            display: grid;
+
+            gap: 17px;
+
+        }
+
+
+        .individual-info-item {
+
+            display: flex;
+
+            gap: 10px;
+
+            color: #dce2e6;
+
+            font-size: 13px;
+
+            line-height: 1.5;
+
+        }
+
+
+        .individual-info-item span {
+
+            color: #e2645b;
+
+            font-weight: 800;
+
+        }
+
+
+        /* =====================================================
+           LOGIN LINK
+           ===================================================== */
+
+        .individual-already-account {
+
+            margin-top: 22px;
+
+            text-align: center;
+
+            color: var(--muted);
+
+            font-size: 13px;
+
+        }
+
+
+        .individual-already-account a {
+
+            color: var(--red);
+
+            font-weight: 800;
+
+            text-decoration: none;
+
+        }
+
+
+        .individual-already-account a:hover {
+
+            text-decoration: underline;
+
+        }
+
+
+        /* =====================================================
+           RESPONSIVE
+           ===================================================== */
+
+        @media (max-width: 850px) {
+
+            .individual-register-layout {
+
+                grid-template-columns: 1fr;
+
+            }
+
+
+            .individual-register-info {
+
+                position: static;
+
+            }
+
+        }
+
+
+        @media (max-width: 600px) {
+
+            .individual-register-page {
+
+                padding-top: 45px;
+
+            }
+
+
+            .individual-register-card {
+
+                padding: 28px 20px;
+
+            }
+
+
+            .individual-form-grid {
+
+                grid-template-columns: 1fr;
+
+            }
+
+
+            .individual-field.full {
+
+                grid-column: auto;
+
+            }
+
+        }

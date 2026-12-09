@@ -1,0 +1,2567 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>Register Organization — Relief Resolver</title>
+
+    <link
+        rel="stylesheet"
+        href="css/style.css"
+    >
+
+    <link
+        rel="stylesheet"
+        href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+        crossorigin=""
+    >
+
+    <style>
+
+        /* =========================================================
+           BASE READABILITY
+        ========================================================= */
+
+        .ngo-register-page {
+            font-size: 15px;
+        }
+
+        .form-group label {
+            font-size: 12px;
+        }
+
+        .form-group input[type="text"],
+        .form-group input[type="email"],
+        .form-group input[type="tel"],
+        .form-group input[type="password"],
+        .form-group input[type="number"] {
+            font-size: 14px;
+            padding: 12px 14px;
+            box-sizing: border-box;
+            width: 100%;
+        }
+
+        .verification-help {
+            display: block;
+            margin-top: 7px;
+            color: #6d7a86;
+            font-size: 12px;
+            line-height: 1.6;
+        }
+
+        .ngo-verification-notice {
+            margin-top: 20px;
+            padding: 18px 20px;
+            background: #f5f1e8;
+            border-left: 3px solid #b43b32;
+        }
+
+        .ngo-verification-notice strong {
+            display: block;
+            margin-bottom: 7px;
+            color: #071525;
+            font-size: 14px;
+            font-weight: 800;
+            letter-spacing: .04em;
+        }
+
+        .ngo-verification-notice p {
+            margin: 0;
+            color: #5a6b7c;
+            font-size: 13px;
+            line-height: 1.7;
+        }
+
+        .form-group input[type="file"] {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 12px;
+            background: #fffdf8;
+            border: 1px solid #d8d2c7;
+            font-family: inherit;
+            font-size: 13px;
+        }
+
+        .form-group input[type="file"]:focus {
+            outline: none;
+            border-color: #071525;
+        }
+
+        /* =========================================================
+           FORM ALIGNMENT
+        ========================================================= */
+
+        .ngo-form-section {
+            display: grid;
+            grid-template-columns: 1.7fr 1fr;
+            gap: 40px;
+            align-items: start;
+        }
+
+        .ngo-form-card {
+            box-sizing: border-box;
+            width: 100%;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            align-items: start;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            margin-bottom: 18px;
+            width: 100%;
+        }
+
+        .form-group label {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            font-weight: 700;
+            letter-spacing: .03em;
+        }
+
+        .input-with-unit {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .input-with-unit input {
+            flex: 1;
+            -moz-appearance: textfield;
+            appearance: textfield;
+        }
+
+        .input-with-unit input::-webkit-outer-spin-button,
+        .input-with-unit input::-webkit-inner-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+
+        .input-with-unit span {
+            flex-shrink: 0;
+            padding: 0 4px;
+            font-size: 13px;
+            font-weight: 700;
+            color: #5a6b7c;
+            white-space: nowrap;
+        }
+
+        .service-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 14px;
+            align-items: stretch;
+        }
+
+        .service-option {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            box-sizing: border-box;
+        }
+
+        .service-option strong {
+            font-size: 14px;
+        }
+
+        .service-option small {
+            font-size: 12px;
+        }
+
+        .availability-options {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 14px;
+        }
+
+        .availability-options label {
+            font-size: 13px;
+        }
+
+        .ngo-agreement {
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        .field-error {
+            display: none;
+            margin-top: 6px;
+            color: #b43b32;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .field-error.show {
+            display: block;
+        }
+
+        .form-group input.invalid {
+            border-color: #b43b32;
+        }
+
+        /* =========================================================
+           EXACT MAP LOCATION
+        ========================================================= */
+
+        .ngo-coordinate-note {
+            margin: 4px 0 20px;
+            padding: 16px 18px;
+            background: #f5f1e8;
+            border-left: 3px solid #397044;
+        }
+
+        .ngo-coordinate-note strong {
+            display: block;
+            margin-bottom: 6px;
+            color: #071525;
+            font-size: 13px;
+            font-weight: 800;
+        }
+
+        .ngo-coordinate-note p {
+            margin: 0;
+            color: #5a6b7c;
+            font-size: 12px;
+            line-height: 1.65;
+        }
+
+        /* =========================================================
+           NGO LOCATION MAP
+        ========================================================= */
+
+        .ngo-location-map-wrap { margin-top: 8px; }
+        .ngo-location-toolbar { display:flex; align-items:center; justify-content:space-between; gap:14px; flex-wrap:wrap; margin-bottom:12px; }
+        .ngo-location-toolbar p { margin:0; color:#5a6b7c; font-size:12px; line-height:1.6; flex:1; min-width:240px; }
+        .ngo-location-btn { display:inline-flex; align-items:center; justify-content:center; gap:8px; padding:11px 16px; border:1px solid #071525; background:#071525; color:#fff; font-size:12px; font-weight:800; letter-spacing:.04em; cursor:pointer; transition:background .2s ease, transform .2s ease; white-space:nowrap; }
+        .ngo-location-btn:hover { background:#b43b32; transform:translateY(-1px); }
+        .ngo-location-btn:disabled { opacity:.65; cursor:wait; transform:none; }
+        #ngoLocationMap { width:100%; height:390px; border:1px solid #d8d2c7; box-sizing:border-box; background:#e9edf0; z-index:1; }
+        .ngo-location-status { margin-top:10px; padding:11px 14px; background:#f5f1e8; border-left:3px solid #d8d2c7; color:#5a6b7c; font-size:12px; line-height:1.55; }
+        .ngo-location-status.selected { background:#eaf3ea; border-left-color:#397044; color:#245030; }
+        .ngo-location-status.error { background:#fbeceb; border-left-color:#b43b32; color:#7a2a23; }
+        .ngo-coordinates-readonly { display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-top:12px; }
+        .ngo-coordinate-value { padding:11px 13px; background:#fffdf8; border:1px solid #ddd8ce; }
+        .ngo-coordinate-value span { display:block; margin-bottom:4px; color:#7a8794; font-size:10px; font-weight:800; letter-spacing:.08em; text-transform:uppercase; }
+        .ngo-coordinate-value strong { color:#071525; font-size:13px; font-variant-numeric:tabular-nums; }
+        .leaflet-container { font-family:inherit; }
+        @media (max-width:650px) { #ngoLocationMap { height:320px; } .ngo-coordinates-readonly { grid-template-columns:1fr; } }
+
+        /* =========================================================
+           TOAST
+        ========================================================= */
+
+        .ngo-toast {
+            position: fixed;
+            top: 24px;
+            right: 24px;
+            z-index: 999;
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            max-width: 340px;
+            padding: 16px 18px;
+            background: #071525;
+            border-left: 4px solid #b43b32;
+            box-shadow: 0 20px 45px rgba(7, 21, 37, .25);
+            color: #fff;
+            transform: translateX(120%);
+            opacity: 0;
+            transition:
+                transform .3s ease,
+                opacity .3s ease;
+            pointer-events: none;
+        }
+
+        .ngo-toast.show {
+            transform: translateX(0);
+            opacity: 1;
+        }
+
+        .ngo-toast-icon {
+            flex-shrink: 0;
+            width: 24px;
+            height: 24px;
+            display: grid;
+            place-items: center;
+            background: #b43b32;
+            font-size: 13px;
+            font-weight: 800;
+        }
+
+        .ngo-toast-text {
+            font-size: 13px;
+            line-height: 1.55;
+            color: #dfe4e9;
+        }
+
+        /* =========================================================
+           REGISTRATION INTRO
+        ========================================================= */
+
+        .ngo-registration-intro {
+            width: min(1320px, 90%);
+            margin: 10px auto 55px;
+            padding-top: 50px;
+            border-top: 1px solid #d9d3c8;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 50px;
+            align-items: end;
+        }
+
+        .ngo-registration-intro h2 {
+            margin: 0;
+            color: #071525;
+            font-family: "Fraunces", Georgia, serif;
+            font-size: clamp(34px, 3.4vw, 46px);
+            line-height: 1.05;
+            letter-spacing: -.035em;
+        }
+
+        .ngo-registration-intro h2 em {
+            color: #b43b32;
+            font-style: italic;
+        }
+
+        .ngo-registration-intro > p {
+            margin: 0;
+            color: #5a6b7c;
+            font-size: 15px;
+            line-height: 1.8;
+        }
+
+        /* =========================================================
+           FORM CARD
+        ========================================================= */
+
+        .ngo-form-section {
+            width: min(1320px, 90%);
+            margin: 0 auto 90px;
+        }
+
+        .ngo-form-card {
+            background: #fffdf8;
+            border: 1px solid #ddd8ce;
+            box-shadow: 0 30px 70px rgba(7, 21, 37, .07);
+            padding: 44px 46px 50px;
+        }
+
+        .form-heading {
+            display: flex;
+            align-items: flex-start;
+            gap: 16px;
+            margin-bottom: 26px;
+            padding-bottom: 18px;
+            border-bottom: 1px solid #ece7db;
+        }
+
+        .form-heading.second {
+            margin-top: 44px;
+        }
+
+        .form-heading .section-number {
+            flex-shrink: 0;
+            width: 34px;
+            height: 34px;
+            display: grid;
+            place-items: center;
+            background: #071525;
+            color: #f2c9c4;
+            font-size: 12px;
+            font-weight: 800;
+        }
+
+        .form-heading h2 {
+            margin: 0 0 4px;
+            color: #071525;
+            font-family: "Fraunces", Georgia, serif;
+            font-size: 21px;
+            letter-spacing: -.02em;
+        }
+
+        .form-heading p {
+            margin: 0;
+            color: #7a8794;
+            font-size: 13px;
+        }
+
+        .form-group input:focus,
+        .ngo-form-card select:focus,
+        .ngo-form-card textarea:focus {
+            outline: none;
+            border-color: #b43b32;
+            box-shadow: 0 0 0 3px rgba(180, 59, 50, .1);
+        }
+
+        /* =========================================================
+           SERVICES
+        ========================================================= */
+
+        .service-option {
+            padding: 14px 16px;
+            background: #fffdf8;
+            border: 1px solid #ddd8ce;
+            cursor: pointer;
+            transition:
+                border-color .2s ease,
+                background .2s ease;
+        }
+
+        .service-option:hover {
+            border-color: #b43b32;
+        }
+
+        .service-option:has(input:checked) {
+            border-color: #b43b32;
+            background: #f9efec;
+        }
+
+        .service-icon {
+            font-size: 20px;
+            flex-shrink: 0;
+        }
+
+        .availability-options label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 16px;
+            background: #fffdf8;
+            border: 1px solid #ddd8ce;
+            cursor: pointer;
+            transition:
+                border-color .2s ease,
+                background .2s ease;
+        }
+
+        .availability-options label:has(input:checked) {
+            border-color: #071525;
+            background: #eef1f4;
+            font-weight: 700;
+        }
+
+        /* =========================================================
+           SUBMIT
+        ========================================================= */
+
+        .ngo-submit-btn {
+            margin-top: 34px;
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 14px;
+            padding: 17px;
+            background: #071525;
+            color: #fff;
+            border: none;
+            font-size: 13px;
+            font-weight: 800;
+            letter-spacing: .08em;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition:
+                background .2s ease,
+                transform .2s ease;
+        }
+
+        .ngo-submit-btn:hover {
+            background: #b43b32;
+            transform: translateY(-2px);
+        }
+
+        .ngo-result {
+            display: none;
+            margin-top: 18px;
+            padding: 14px 16px;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        .ngo-result.show {
+            display: block;
+        }
+
+        .ngo-result.success {
+            background: #eaf3ea;
+            border-left: 3px solid #397044;
+            color: #245030;
+        }
+
+        .ngo-result.error {
+            background: #fbeceb;
+            border-left: 3px solid #b43b32;
+            color: #7a2a23;
+        }
+
+        /* =========================================================
+           SIDE INFORMATION
+        ========================================================= */
+
+        .ngo-info-card {
+            background: #071525;
+            color: #d7dee5;
+            padding: 36px 32px;
+            position: sticky;
+            top: 24px;
+        }
+
+        .ngo-info-card .info-icon {
+            width: 38px;
+            height: 38px;
+            display: grid;
+            place-items: center;
+            background: #397044;
+            color: #fff;
+            font-size: 16px;
+            margin-bottom: 18px;
+        }
+
+        .ngo-info-card h3 {
+            margin: 0 0 12px;
+            color: #fff;
+            font-family: "Fraunces", Georgia, serif;
+            font-size: 20px;
+        }
+
+        .ngo-info-card p {
+            margin: 0;
+            font-size: 13px;
+            line-height: 1.75;
+            color: #aebdca;
+        }
+
+        .ngo-info-card .info-line {
+            height: 1px;
+            margin: 24px 0;
+            background: rgba(255, 255, 255, .12);
+        }
+
+        .ngo-info-card h4 {
+            margin: 0 0 14px;
+            color: #fff;
+            font-size: 13px;
+            letter-spacing: .04em;
+        }
+
+        .ngo-info-card ol {
+            margin: 0;
+            padding-left: 18px;
+            font-size: 13px;
+            line-height: 1.9;
+            color: #aebdca;
+        }
+
+        /* =========================================================
+           TERMS
+        ========================================================= */
+
+        .ngo-terms-box {
+            margin-top: 26px;
+            border: 1px solid #ddd8ce;
+            background: #fffdf8;
+        }
+
+        .ngo-terms-heading {
+            padding: 14px 18px;
+            border-bottom: 1px solid #ddd8ce;
+            font-size: 14px;
+            font-weight: 800;
+            color: #071525;
+            letter-spacing: .03em;
+        }
+
+        .ngo-terms-scroll {
+            max-height: 180px;
+            overflow-y: auto;
+            padding: 16px 18px;
+            font-size: 13px;
+            line-height: 1.7;
+            color: #5a6b7c;
+        }
+
+        .ngo-terms-scroll ol {
+            margin: 0;
+            padding-left: 18px;
+        }
+
+        .ngo-terms-scroll li {
+            margin-bottom: 10px;
+        }
+
+        .ngo-terms-agree {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            padding: 14px 18px;
+            border-top: 1px solid #ddd8ce;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        .ngo-terms-agree input {
+            margin-top: 3px;
+        }
+
+        /* =========================================================
+           PREMIUM HERO
+        ========================================================= */
+
+        .ngo-premium-hero {
+            width: min(1320px, 90%);
+            margin: 55px auto 70px;
+            display: grid;
+            grid-template-columns: .9fr 1.1fr;
+            gap: 70px;
+            align-items: center;
+        }
+
+        .ngo-premium-copy {
+            padding-left: 8px;
+        }
+
+        .ngo-premium-kicker {
+            color: #b43b32;
+            font-size: 12px;
+            font-weight: 800;
+            letter-spacing: .18em;
+            text-transform: uppercase;
+            margin-bottom: 16px;
+        }
+
+        .ngo-premium-copy h1 {
+            max-width: 650px;
+            margin: 0;
+            color: #071525;
+            font-family: "Fraunces", Georgia, serif;
+            font-size: clamp(52px, 5.6vw, 82px);
+            line-height: .93;
+            letter-spacing: -.055em;
+        }
+
+        .ngo-premium-copy h1 span {
+            display: block;
+            color: #b43b32;
+            font-style: italic;
+        }
+
+        .ngo-premium-copy > p {
+            max-width: 590px;
+            margin: 27px 0 0;
+            color: #4c6072;
+            font-size: 16px;
+            line-height: 1.8;
+        }
+
+        .ngo-premium-actions {
+            margin-top: 30px;
+            display: flex;
+            align-items: center;
+            gap: 22px;
+            flex-wrap: wrap;
+        }
+
+        .ngo-premium-cta {
+            display: inline-flex;
+            align-items: center;
+            gap: 22px;
+            padding: 16px 21px;
+            background: #071525;
+            color: #fff;
+            text-decoration: none;
+            font-size: 12px;
+            font-weight: 800;
+            letter-spacing: .1em;
+            transition: all .25s ease;
+        }
+
+        .ngo-premium-cta:hover {
+            background: #b43b32;
+            transform: translateY(-3px);
+        }
+
+        .ngo-premium-cta span {
+            font-size: 17px;
+            transition: transform .25s ease;
+        }
+
+        .ngo-premium-cta:hover span {
+            transform: translateX(4px);
+        }
+
+        .ngo-trust-line {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: #5f7080;
+            font-size: 12px;
+        }
+
+        .ngo-trust-check {
+            width: 21px;
+            height: 21px;
+            display: grid;
+            place-items: center;
+            background: #e7f0e8;
+            color: #397044;
+            font-weight: 800;
+            flex-shrink: 0;
+        }
+
+        .ngo-premium-visual {
+            position: relative;
+            min-height: 535px;
+        }
+
+        .ngo-main-photo {
+            position: absolute;
+            inset: 0 0 0 35px;
+            overflow: hidden;
+            background: #071525;
+            box-shadow: 0 28px 60px rgba(7, 21, 37, .15);
+        }
+
+        .ngo-main-photo img {
+            width: 100%;
+            height: 100%;
+            display: block;
+            object-fit: cover;
+            animation: ngoPremiumZoom 14s ease-in-out infinite alternate;
+        }
+
+        .ngo-main-photo.ngo-photo-fallback {
+            background:
+                linear-gradient(
+                    135deg,
+                    #071525 10%,
+                    #28455d 55%,
+                    #b43b32 100%
+                );
+        }
+
+        .ngo-photo-shade {
+            position: absolute;
+            inset: 0;
+            background:
+                linear-gradient(
+                    180deg,
+                    rgba(7, 21, 37, .02) 35%,
+                    rgba(7, 21, 37, .78) 100%
+                );
+        }
+
+        .ngo-photo-caption {
+            position: absolute;
+            left: 30px;
+            right: 30px;
+            bottom: 28px;
+            color: #fff;
+        }
+
+        .ngo-caption-label {
+            display: block;
+            margin-bottom: 8px;
+            color: #e46b61;
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: .15em;
+        }
+
+        .ngo-photo-caption strong {
+            display: block;
+            max-width: 430px;
+            font-family: "Fraunces", Georgia, serif;
+            font-size: 28px;
+            line-height: 1.08;
+        }
+
+        .ngo-mini-card {
+            position: absolute;
+            z-index: 2;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 13px 16px;
+            background: #fffdf8;
+            border: 1px solid #ddd8ce;
+            box-shadow: 0 15px 35px rgba(7, 21, 37, .11);
+        }
+
+        .ngo-mini-card-top {
+            top: 38px;
+            left: 0;
+        }
+
+        .ngo-mini-card-bottom {
+            right: -18px;
+            bottom: 35px;
+        }
+
+        .ngo-mini-number,
+        .ngo-mini-check {
+            width: 33px;
+            height: 33px;
+            display: grid;
+            place-items: center;
+            flex-shrink: 0;
+            background: #071525;
+            color: #fff;
+            font-size: 11px;
+            font-weight: 800;
+        }
+
+        .ngo-mini-check {
+            background: #397044;
+            font-size: 15px;
+        }
+
+        .ngo-mini-card strong,
+        .ngo-mini-card small {
+            display: block;
+        }
+
+        .ngo-mini-card strong {
+            color: #071525;
+            font-size: 13px;
+            margin-bottom: 3px;
+        }
+
+        .ngo-mini-card small {
+            max-width: 150px;
+            color: #6b7a87;
+            font-size: 11px;
+            line-height: 1.45;
+        }
+
+        /* =========================================================
+           PROCESS
+        ========================================================= */
+
+        .ngo-process,
+        .ngo-benefits {
+            width: min(1320px, 90%);
+            margin: 0 auto 85px;
+        }
+
+        .ngo-process {
+            padding: 45px 0 0;
+            border-top: 1px solid #d9d3c8;
+        }
+
+        .ngo-process-heading h2,
+        .ngo-benefits-heading h2 {
+            margin: 0;
+            color: #071525;
+            font-family: "Fraunces", Georgia, serif;
+            font-size: clamp(40px, 4vw, 58px);
+            line-height: .98;
+            letter-spacing: -.045em;
+        }
+
+        .ngo-process-heading h2 em,
+        .ngo-benefits-heading h2 em {
+            color: #b43b32;
+        }
+
+        .ngo-process-grid {
+            margin-top: 38px;
+            display: grid;
+            grid-template-columns: 1fr auto 1fr auto 1fr;
+            align-items: stretch;
+            gap: 22px;
+        }
+
+        .ngo-process-item {
+            min-height: 160px;
+            padding: 23px;
+            background: #fffdf8;
+            border: 1px solid #ddd8ce;
+            box-sizing: border-box;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .ngo-process-item > span {
+            color: #b43b32;
+            font-size: 12px;
+            font-weight: 800;
+            letter-spacing: .12em;
+        }
+
+        .ngo-process-item h3 {
+            margin: 22px 0 8px;
+            color: #071525;
+            font-size: 18px;
+        }
+
+        .ngo-process-item p {
+            margin: 0;
+            color: #5a6b7c;
+            font-size: 13px;
+            line-height: 1.65;
+        }
+
+        .ngo-process-line {
+            width: 30px;
+            height: 1px;
+            background: #cfc8bc;
+            align-self: center;
+        }
+
+        /* =========================================================
+           BENEFITS
+        ========================================================= */
+
+        .ngo-benefits {
+            padding-top: 10px;
+        }
+
+        .ngo-benefit-grid {
+            margin-top: 35px;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            align-items: stretch;
+        }
+
+        .ngo-benefit {
+            padding: 28px;
+            background: #071525;
+            color: #fff;
+            transition: transform .25s ease;
+            box-sizing: border-box;
+        }
+
+        .ngo-benefit:hover {
+            transform: translateY(-6px);
+        }
+
+        .ngo-benefit-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: #d85a50;
+            font-size: 12px;
+            font-weight: 800;
+        }
+
+        .ngo-benefit-top b {
+            font-size: 18px;
+            font-weight: 400;
+        }
+
+        .ngo-benefit h3 {
+            margin: 35px 0 10px;
+            font-family: "Fraunces", Georgia, serif;
+            font-size: 25px;
+        }
+
+        .ngo-benefit p {
+            margin: 0;
+            color: #c3cfda;
+            font-size: 13px;
+            line-height: 1.75;
+        }
+
+        @keyframes ngoPremiumZoom {
+            from {
+                transform: scale(1);
+            }
+
+            to {
+                transform: scale(1.06);
+            }
+        }
+
+        /* =========================================================
+           RESPONSIVE
+        ========================================================= */
+
+        @media (max-width: 900px) {
+
+            .ngo-form-section {
+                grid-template-columns: 1fr;
+            }
+
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+
+            .service-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .ngo-registration-intro {
+                grid-template-columns: 1fr;
+                gap: 18px;
+            }
+
+            .ngo-form-card {
+                padding: 30px 24px 36px;
+            }
+
+            .ngo-info-card {
+                position: static;
+            }
+
+            .ngo-premium-hero {
+                grid-template-columns: 1fr;
+                gap: 35px;
+            }
+
+            .ngo-premium-visual {
+                min-height: 470px;
+            }
+
+            .ngo-main-photo {
+                inset: 0 0 0 20px;
+            }
+
+            .ngo-mini-card-bottom {
+                right: 5px;
+            }
+
+            .ngo-process-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .ngo-process-line {
+                width: 1px;
+                height: 25px;
+                margin: 0 auto;
+            }
+
+            .ngo-benefit-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 650px) {
+
+            .ngo-premium-hero,
+            .ngo-process,
+            .ngo-benefits {
+                width: 92%;
+            }
+
+            .ngo-premium-copy h1 {
+                font-size: 49px;
+            }
+
+            .ngo-premium-visual {
+                min-height: 390px;
+            }
+
+            .ngo-main-photo {
+                inset: 0;
+            }
+
+            .ngo-mini-card-top {
+                left: 10px;
+                top: 18px;
+            }
+
+            .ngo-mini-card-bottom {
+                right: 10px;
+                bottom: 18px;
+            }
+
+            .ngo-photo-caption {
+                left: 20px;
+                right: 20px;
+                bottom: 20px;
+            }
+
+            .ngo-photo-caption strong {
+                font-size: 23px;
+            }
+
+            .ngo-toast {
+                left: 16px;
+                right: 16px;
+                top: 16px;
+                max-width: none;
+            }
+
+            .service-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+    </style>
+   
+
+</head>
+
+
+<body>
+
+
+<!-- =========================================================
+     TOAST
+========================================================= -->
+
+<div
+    class="ngo-toast"
+    id="ngoToast"
+>
+
+    <span class="ngo-toast-icon">
+        !
+    </span>
+
+    <span
+        class="ngo-toast-text"
+        id="ngoToastText"
+    ></span>
+
+</div>
+
+
+<!-- =========================================================
+     NAVBAR
+========================================================= -->
+
+<header class="topbar">
+
+    <div class="brand">
+
+        <span class="pulse-dot"></span>
+
+        RELIEF RESOLVER
+
+    </div>
+
+
+    <nav>
+
+        <a href="index.html">
+            Home
+        </a>
+
+        <a href="request.html">
+            Request Help
+        </a>
+
+        <a
+            href="ngo-register.html"
+            class="active"
+        >
+            Join as NGO
+        </a>
+
+        <a href="about.html">
+            About
+        </a>
+
+        <a href="contact.html">
+            Contact
+        </a>
+
+    </nav>
+
+</header>
+
+
+<!-- =========================================================
+     MAIN
+========================================================= -->
+
+<main class="ngo-register-page">
+
+
+    <!-- =========================================================
+         PREMIUM HERO
+    ========================================================= -->
+
+    <section class="ngo-premium-hero">
+
+        <div class="ngo-premium-copy">
+
+            <div class="ngo-premium-kicker">
+                RELIEF PARTNER NETWORK
+            </div>
+
+            <h1>
+                Be there when
+                <span>help matters most.</span>
+            </h1>
+
+            <p>
+                Join Relief Resolver as a verified relief partner.
+                Your organization can be connected with genuine
+                emergency requests that match your location,
+                services and current capacity.
+            </p>
+
+            <div class="ngo-premium-actions">
+
+                <a
+                    href="#ngoRegisterForm"
+                    class="ngo-premium-cta"
+                >
+                    JOIN THE NETWORK
+                    <span>→</span>
+                </a>
+
+                <div class="ngo-trust-line">
+
+                    <span class="ngo-trust-check">
+                        ✓
+                    </span>
+
+                    Credentials reviewed before activation
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <div class="ngo-premium-visual">
+
+            <div class="ngo-main-photo">
+
+                <img
+                    src="images/help.jpg"
+                    alt="Relief volunteers helping during an emergency"
+                    onerror="
+                        this.style.display='none';
+                        this.parentElement.classList.add(
+                            'ngo-photo-fallback'
+                        );
+                    "
+                >
+
+                <div class="ngo-photo-shade"></div>
+
+                <div class="ngo-photo-caption">
+
+                    <span class="ngo-caption-label">
+                        RELIEF PARTNER
+                    </span>
+
+                    <strong>
+                        Local organizations.
+                        Real-world impact.
+                    </strong>
+
+                </div>
+
+            </div>
+
+
+            <div class="ngo-mini-card ngo-mini-card-top">
+
+                <span class="ngo-mini-number">
+                    01
+                </span>
+
+                <div>
+
+                    <strong>
+                        Apply
+                    </strong>
+
+                    <small>
+                        Tell us about your organization
+                    </small>
+
+                </div>
+
+            </div>
+
+
+            <div class="ngo-mini-card ngo-mini-card-bottom">
+
+                <span class="ngo-mini-check">
+                    ✓
+                </span>
+
+                <div>
+
+                    <strong>
+                        Verified
+                    </strong>
+
+                    <small>
+                        Review before receiving requests
+                    </small>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- =========================================================
+         PROCESS
+    ========================================================= -->
+
+    <section class="ngo-process">
+
+        <div class="ngo-process-heading">
+
+            <div class="ngo-premium-kicker">
+                HOW IT WORKS
+            </div>
+
+            <h2>
+                From registration to
+                <em>relief.</em>
+            </h2>
+
+        </div>
+
+
+        <div class="ngo-process-grid">
+
+            <div class="ngo-process-item">
+
+                <span>01</span>
+
+                <h3>
+                    Register
+                </h3>
+
+                <p>
+                    Submit your organization's details,
+                    services and operating area.
+                </p>
+
+            </div>
+
+
+            <div class="ngo-process-line"></div>
+
+
+            <div class="ngo-process-item">
+
+                <span>02</span>
+
+                <h3>
+                    Get reviewed
+                </h3>
+
+                <p>
+                    Relief Resolver staff reviews your
+                    registration credentials and documents.
+                </p>
+
+            </div>
+
+
+            <div class="ngo-process-line"></div>
+
+
+            <div class="ngo-process-item">
+
+                <span>03</span>
+
+                <h3>
+                    Start helping
+                </h3>
+
+                <p>
+                    Once approved, your organization can
+                    be matched with relevant requests.
+                </p>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- =========================================================
+         BENEFITS
+    ========================================================= -->
+
+    <section class="ngo-benefits">
+
+        <div class="ngo-benefits-heading">
+
+            <div class="ngo-premium-kicker">
+                WHY BECOME A PARTNER
+            </div>
+
+            <h2>
+                Your reach can become
+                <em>someone's relief.</em>
+            </h2>
+
+        </div>
+
+
+        <div class="ngo-benefit-grid">
+
+            <article class="ngo-benefit">
+
+                <div class="ngo-benefit-top">
+                    <span>01</span>
+                    <b>↗</b>
+                </div>
+
+                <h3>
+                    Relevant requests
+                </h3>
+
+                <p>
+                    Connect with emergency needs that
+                    align with your services and operating
+                    location.
+                </p>
+
+            </article>
+
+
+            <article class="ngo-benefit">
+
+                <div class="ngo-benefit-top">
+                    <span>02</span>
+                    <b>◉</b>
+                </div>
+
+                <h3>
+                    Local response
+                </h3>
+
+                <p>
+                    Focus your limited resources where
+                    your organization can realistically respond.
+                </p>
+
+            </article>
+
+
+            <article class="ngo-benefit">
+
+                <div class="ngo-benefit-top">
+                    <span>03</span>
+                    <b>✓</b>
+                </div>
+
+                <h3>
+                    Trust & accountability
+                </h3>
+
+                <p>
+                    Beneficiary confirmation and feedback
+                    help create a more transparent relief network.
+                </p>
+
+            </article>
+
+        </div>
+
+    </section>
+
+
+    <!-- =========================================================
+         REGISTRATION INTRO
+    ========================================================= -->
+
+    <section class="ngo-registration-intro">
+
+        <div>
+
+            <div class="ngo-premium-kicker">
+                READY TO HELP?
+            </div>
+
+            <h2>
+                Tell us about your
+                <em>organization.</em>
+            </h2>
+
+        </div>
+
+        <p>
+            Submit your organization's details and verification
+            credentials below. Our team reviews every application
+            before your organization enters the verified relief
+            network and starts receiving matched requests.
+        </p>
+
+    </section>
+
+
+    <!-- =========================================================
+         REGISTRATION FORM
+    ========================================================= -->
+
+    <section class="ngo-form-section">
+
+
+        <div class="ngo-form-card">
+
+
+            <div class="form-heading">
+
+                <span class="section-number">
+                    01
+                </span>
+
+                <div>
+
+                    <h2>
+                        Organization Information
+                    </h2>
+
+                    <p>
+                        Tell us about your organization.
+                    </p>
+
+                </div>
+
+            </div>
+
+
+            <form
+                id="ngoRegisterForm"
+                novalidate
+            >
+
+
+                <!-- =================================================
+                     ORGANIZATION
+                ================================================= -->
+
+                <div class="form-group">
+
+                    <label for="ngoName">
+                        ORGANIZATION NAME
+                        <span>*</span>
+                    </label>
+
+                    <input
+                        type="text"
+                        id="ngoName"
+                        placeholder="e.g. Hope Relief Foundation"
+                        required
+                    >
+
+                </div>
+
+
+                <div class="form-row">
+
+                    <div class="form-group">
+
+                        <label for="registrationNumber">
+                            ORGANIZATION / REGISTRATION NUMBER
+                            <span>*</span>
+                        </label>
+
+                        <input
+                            type="text"
+                            id="registrationNumber"
+                            placeholder="e.g. NGO-2026-001"
+                            required
+                        >
+
+                    </div>
+
+
+                    <div class="form-group">
+
+                        <label for="contactPerson">
+                            CONTACT PERSON
+                            <span>*</span>
+                        </label>
+
+                        <input
+                            type="text"
+                            id="contactPerson"
+                            placeholder="Full name"
+                            required
+                        >
+
+                    </div>
+
+                </div>
+
+
+                <!-- =================================================
+                     CONTACT
+                ================================================= -->
+
+                <div class="form-row">
+
+                    <div class="form-group">
+
+                        <label for="ngoEmail">
+                            EMAIL
+                            <span>*</span>
+                        </label>
+
+                        <input
+                            type="email"
+                            id="ngoEmail"
+                            placeholder="organization@example.com"
+                            required
+                        >
+
+                    </div>
+
+
+                    <div class="form-group">
+
+                        <label for="ngoPhone">
+                            PHONE NUMBER
+                            <span>*</span>
+                        </label>
+
+                        <input
+                            type="tel"
+                            id="ngoPhone"
+                            placeholder="e.g. 9876543210"
+                            inputmode="numeric"
+                            maxlength="10"
+                            required
+                        >
+
+                        <small
+                            class="field-error"
+                            id="ngoPhoneError"
+                        >
+                            Phone number must contain digits only
+                            (10 digits).
+                        </small>
+
+                    </div>
+
+                </div>
+
+
+                <!-- =================================================
+                     LOCATION
+                ================================================= -->
+
+                <div class="form-heading second">
+
+                    <span class="section-number">
+                        02
+                    </span>
+
+                    <div>
+
+                        <h2>
+                            Operating Location
+                        </h2>
+
+                        <p>
+                            Tell us where your organization can provide assistance.
+                        </p>
+
+                    </div>
+
+                </div>
+
+
+                <!-- COUNTRY + STATE -->
+
+                <div class="form-row">
+
+                    <div class="form-group">
+
+                        <label for="ngoCountry">
+                            COUNTRY
+                            <span>*</span>
+                        </label>
+
+                        <input
+                            type="text"
+                            id="ngoCountry"
+                            value="India"
+                            required
+                        >
+
+                    </div>
+
+
+                    <div class="form-group">
+
+                        <label for="ngoState">
+                            STATE
+                            <span>*</span>
+                        </label>
+
+                        <input
+                            type="text"
+                            id="ngoState"
+                            placeholder="e.g. Punjab"
+                            required
+                        >
+
+                    </div>
+
+                </div>
+
+
+                <!-- CITY + RADIUS -->
+
+                <div class="form-row">
+
+                    <div class="form-group">
+
+                        <label for="ngoCity">
+                            CITY / DISTRICT
+                            <span>*</span>
+                        </label>
+
+                        <input
+                            type="text"
+                            id="ngoCity"
+                            placeholder="e.g. Bathinda"
+                            required
+                        >
+
+                    </div>
+
+
+                    <div class="form-group">
+
+                        <label for="operatingRadius">
+                            OPERATING RADIUS
+                            <span>*</span>
+                        </label>
+
+                        <div class="input-with-unit">
+
+                            <input
+                                type="number"
+                                id="operatingRadius"
+                                min="1"
+                                max="1000"
+                                placeholder="50"
+                                required
+                            >
+
+                            <span>
+                                km
+                            </span>
+
+                        </div>
+
+                        <small
+                            class="field-error"
+                            id="operatingRadiusError"
+                        >
+                            Operating radius must be a number
+                            between 1 and 1000 km.
+                        </small>
+
+                    </div>
+
+                </div>
+
+
+                <!-- =================================================
+                     ORGANIZATION LOCATION FOR CONTROL ROOM MAP
+                ================================================= -->
+
+                <div class="ngo-location-map-wrap">
+                    <div class="ngo-location-toolbar">
+                        <p>
+                            Set the exact location where your organization
+                            operates or can respond. You do not need to enter
+                            latitude or longitude manually.
+                        </p>
+                        <button type="button" id="useNgoLocationBtn" class="ngo-location-btn">
+                            📍 Use My Location
+                        </button>
+                    </div>
+
+                    <div id="ngoLocationMap" aria-label="Select organization location on map"></div>
+
+                    <div id="ngoLocationStatus" class="ngo-location-status">
+                        <strong>Location not selected.</strong>
+                        Click anywhere on the map or use <strong>Use My Location</strong>
+                        to place your organization marker.
+                    </div>
+
+                    <div class="ngo-coordinates-readonly">
+                        <div class="ngo-coordinate-value">
+                            <span>Latitude</span>
+                            <strong id="ngoLatitudeDisplay">—</strong>
+                        </div>
+                        <div class="ngo-coordinate-value">
+                            <span>Longitude</span>
+                            <strong id="ngoLongitudeDisplay">—</strong>
+                        </div>
+                    </div>
+
+                    <div class="ngo-coordinate-note" style="margin-top:14px;">
+                        <strong>📍 Exact map location required</strong>
+                        <p>
+                            The selected point is saved automatically and is used by the
+                            Relief Resolver Control Room to place your organization on the
+                            coordination map. You can click the map again or drag the marker
+                            to correct the position before submitting.
+                        </p>
+                    </div>
+                </div>
+
+
+                <!-- =================================================
+                     SERVICES
+                ================================================= -->
+
+                <div class="form-heading second">
+
+                    <span class="section-number">
+                        03
+                    </span>
+
+                    <div>
+
+                        <h2>
+                            Assistance You Provide
+                        </h2>
+
+                        <p>
+                            Select all types of relief your organization can provide.
+                        </p>
+
+                    </div>
+
+                </div>
+
+
+                <div class="service-grid">
+
+                    <label class="service-option">
+
+                        <input
+                            type="checkbox"
+                            name="ngoServices"
+                            value="Food"
+                        >
+
+                        <span class="service-icon">
+                            🍱
+                        </span>
+
+                        <span>
+                            <strong>Food</strong>
+
+                            <small>
+                                Meals and food supplies
+                            </small>
+                        </span>
+
+                    </label>
+
+
+                    <label class="service-option">
+
+                        <input
+                            type="checkbox"
+                            name="ngoServices"
+                            value="Water"
+                        >
+
+                        <span class="service-icon">
+                            💧
+                        </span>
+
+                        <span>
+                            <strong>Water</strong>
+
+                            <small>
+                                Drinking water
+                            </small>
+                        </span>
+
+                    </label>
+
+
+                    <label class="service-option">
+
+                        <input
+                            type="checkbox"
+                            name="ngoServices"
+                            value="Medicine"
+                        >
+
+                        <span class="service-icon">
+                            🩺
+                        </span>
+
+                        <span>
+                            <strong>Medicine</strong>
+
+                            <small>
+                                Medical supplies
+                            </small>
+                        </span>
+
+                    </label>
+
+
+                    <label class="service-option">
+
+                        <input
+                            type="checkbox"
+                            name="ngoServices"
+                            value="Shelter"
+                        >
+
+                        <span class="service-icon">
+                            ⛺
+                        </span>
+
+                        <span>
+                            <strong>Shelter</strong>
+
+                            <small>
+                                Temporary accommodation
+                            </small>
+                        </span>
+
+                    </label>
+
+
+                    <label class="service-option">
+
+                        <input
+                            type="checkbox"
+                            name="ngoServices"
+                            value="Emergency Kits"
+                        >
+
+                        <span class="service-icon">
+                            📦
+                        </span>
+
+                        <span>
+                            <strong>Emergency Kits</strong>
+
+                            <small>
+                                Essential relief items
+                            </small>
+                        </span>
+
+                    </label>
+
+
+                    <label class="service-option">
+
+                        <input
+                            type="checkbox"
+                            name="ngoServices"
+                            value="Other Relief"
+                        >
+
+                        <span class="service-icon">
+                            🤝
+                        </span>
+
+                        <span>
+                            <strong>Other Relief</strong>
+
+                            <small>
+                                Other emergency support
+                            </small>
+                        </span>
+
+                    </label>
+
+                </div>
+
+
+                <!-- =================================================
+                     AVAILABILITY
+                ================================================= -->
+
+                <div class="form-heading second">
+
+                    <span class="section-number">
+                        04
+                    </span>
+
+                    <div>
+
+                        <h2>
+                            Current Availability
+                        </h2>
+
+                        <p>
+                            Let coordinators know whether your
+                            organization can currently accept requests.
+                        </p>
+
+                    </div>
+
+                </div>
+
+
+                <div class="availability-options">
+
+                    <label>
+
+                        <input
+                            type="radio"
+                            name="availability"
+                            value="Available"
+                            required
+                        >
+
+                        <span>
+                            Available
+                        </span>
+
+                    </label>
+
+
+                    <label>
+
+                        <input
+                            type="radio"
+                            name="availability"
+                            value="Limited"
+                        >
+
+                        <span>
+                            Limited Capacity
+                        </span>
+
+                    </label>
+
+
+                    <label>
+
+                        <input
+                            type="radio"
+                            name="availability"
+                            value="Unavailable"
+                        >
+
+                        <span>
+                            Currently Unavailable
+                        </span>
+
+                    </label>
+
+                </div>
+
+
+                <!-- =================================================
+                     VERIFICATION
+                ================================================= -->
+
+                <div class="form-heading second">
+
+                    <span class="section-number">
+                        05
+                    </span>
+
+                    <div>
+
+                        <h2>
+                            Verification Credentials
+                        </h2>
+
+                        <p>
+                            Provide official organization credentials
+                            for staff review.
+                        </p>
+
+                    </div>
+
+                </div>
+
+
+                <div class="form-row">
+
+                    <div class="form-group">
+
+                        <label for="darpanId">
+                            NGO DARPAN ID
+                            <span>*</span>
+                        </label>
+
+                        <input
+                            type="text"
+                            id="darpanId"
+                            placeholder="e.g. DL/2026/0012345"
+                            maxlength="30"
+                            required
+                        >
+
+                        <small class="verification-help">
+                            Enter the official DARPAN ID associated
+                            with your organization.
+                        </small>
+
+                    </div>
+
+
+                    <div class="form-group">
+
+                        <label for="organisationPan">
+                            ORGANISATION PAN
+                            <span>*</span>
+                        </label>
+
+                        <input
+                            type="text"
+                            id="organisationPan"
+                            placeholder="e.g. ABCDE1234F"
+                            maxlength="10"
+                            style="text-transform:uppercase;"
+                            required
+                        >
+
+                        <small class="verification-help">
+                            Enter the 10-character PAN of the organization.
+                        </small>
+
+                    </div>
+
+                </div>
+
+
+                <div class="form-row">
+
+                    <div class="form-group">
+
+                        <label for="registrationCertificate">
+                            REGISTRATION CERTIFICATE
+                            <span>*</span>
+                        </label>
+
+                        <input
+                            type="file"
+                            id="registrationCertificate"
+                            accept=".pdf,.jpg,.jpeg,.png,.webp"
+                            required
+                        >
+
+                        <small class="verification-help">
+                            PDF, JPG, PNG or WEBP — maximum 5 MB.
+                        </small>
+
+                    </div>
+
+
+                    <div class="form-group">
+
+                        <label for="panDocument">
+                            PAN DOCUMENT
+                            <span>*</span>
+                        </label>
+
+                        <input
+                            type="file"
+                            id="panDocument"
+                            accept=".pdf,.jpg,.jpeg,.png,.webp"
+                            required
+                        >
+
+                        <small class="verification-help">
+                            PDF, JPG, PNG or WEBP — maximum 5 MB.
+                        </small>
+
+                    </div>
+
+                </div>
+
+
+                <div class="ngo-verification-notice">
+
+                    <strong>
+                        Verification required
+                    </strong>
+
+                    <p>
+                        Submitting these details does not automatically
+                        verify your organization. Relief Resolver staff
+                        will review the submitted credentials and
+                        documents before the organization can receive
+                        emergency requests.
+                    </p>
+
+                </div>
+
+
+                <!-- =================================================
+                     PASSWORD
+                ================================================= -->
+
+                <div class="form-heading second">
+
+                    <span class="section-number">
+                        06
+                    </span>
+
+                    <div>
+
+                        <h2>
+                            Create NGO Login
+                        </h2>
+
+                        <p>
+                            These credentials will be used after your
+                            organization is verified.
+                        </p>
+
+                    </div>
+
+                </div>
+
+
+                <div class="form-row">
+
+                    <div class="form-group">
+
+                        <label for="ngoPassword">
+                            PASSWORD
+                            <span>*</span>
+                        </label>
+
+                        <input
+                            type="password"
+                            id="ngoPassword"
+                            minlength="6"
+                            placeholder="Minimum 6 characters"
+                            required
+                        >
+
+                    </div>
+
+
+                    <div class="form-group">
+
+                        <label for="ngoConfirmPassword">
+                            CONFIRM PASSWORD
+                            <span>*</span>
+                        </label>
+
+                        <input
+                            type="password"
+                            id="ngoConfirmPassword"
+                            minlength="6"
+                            placeholder="Re-enter password"
+                            required
+                        >
+
+                    </div>
+
+                </div>
+
+
+                <!-- =================================================
+                     TERMS
+                ================================================= -->
+
+                <div class="ngo-terms-box">
+
+                    <div class="ngo-terms-heading">
+                        Terms &amp; Conditions
+                    </div>
+
+                    <div class="ngo-terms-scroll">
+
+                        <ol>
+
+                            <li>
+                                All information, credentials and documents
+                                submitted in this form must be accurate,
+                                current and belong to the organization
+                                registering. Submitting false or misleading
+                                details may result in permanent rejection
+                                from the Relief Partner Network.
+                            </li>
+
+                            <li>
+                                Registration alone does not verify or approve
+                                your organization. Relief Resolver staff will
+                                review your DARPAN ID, PAN and uploaded
+                                documents before your organization can
+                                receive or respond to any emergency request.
+                            </li>
+
+                            <li>
+                                Your organization is responsible for keeping
+                                its contact details, service offerings and
+                                availability status up to date so that
+                                requests are matched correctly.
+                            </li>
+
+                            <li>
+                                Relief Resolver acts only as a coordination
+                                platform connecting requests with relief
+                                organizations. It is not responsible for the
+                                quality, timeliness or outcome of assistance
+                                provided by any partner organization.
+                            </li>
+
+                            <li>
+                                Uploaded documents and organization data will
+                                be used solely for verification and
+                                coordination purposes and will not be shared
+                                outside the review process without consent.
+                            </li>
+
+                            <li>
+                                Relief Resolver reserves the right to suspend
+                                or remove any organization from the network
+                                at its discretion, including for inaccurate
+                                information, inactivity, or reports of
+                                misconduct.
+                            </li>
+
+                        </ol>
+
+                    </div>
+
+
+                    <label class="ngo-terms-agree">
+
+                        <input
+                            type="checkbox"
+                            id="ngoTermsAgreement"
+                            required
+                        >
+
+                        <span>
+                            I have read and agree to the Relief Resolver
+                            Terms &amp; Conditions for relief partner
+                            organizations.
+                        </span>
+
+                    </label>
+
+                </div>
+
+
+                <!-- =================================================
+                     ACCURACY AGREEMENT
+                ================================================= -->
+
+                <label class="ngo-agreement">
+
+                    <input
+                        type="checkbox"
+                        id="ngoAgreement"
+                        required
+                    >
+
+                    <span>
+                        I confirm that the information provided is
+                        accurate and that our organization agrees to
+                        Relief Resolver verification before receiving
+                        emergency requests.
+                    </span>
+
+                </label>
+
+
+                <!-- =================================================
+                     SUBMIT
+                ================================================= -->
+
+                <button
+                    type="submit"
+                    class="ngo-submit-btn"
+                >
+
+                    Submit Organization for Verification
+
+                    <span>
+                        →
+                    </span>
+
+                </button>
+
+
+                <div
+                    id="ngoResult"
+                    class="ngo-result"
+                ></div>
+
+
+            </form>
+
+        </div>
+
+
+        <!-- =========================================================
+             SIDE INFORMATION
+        ========================================================= -->
+
+        <aside class="ngo-info-card">
+
+            <div class="info-icon">
+                ✓
+            </div>
+
+            <h3>
+                Why verification matters
+            </h3>
+
+            <p>
+                Relief Resolver does not automatically connect
+                emergency requests to unverified organizations.
+
+                Every organization must first be reviewed by
+                the Relief Coordination Centre.
+            </p>
+
+
+            <div class="info-line"></div>
+
+
+            <h4>
+                After registration
+            </h4>
+
+            <ol>
+
+                <li>
+                    Your organization is placed under review.
+                </li>
+
+                <li>
+                    Relief Resolver staff verify your organization.
+                </li>
+
+                <li>
+                    Once approved, you can log in.
+                </li>
+
+                <li>
+                    Verified requests can then be matched to
+                    your organization.
+                </li>
+
+            </ol>
+
+        </aside>
+
+    </section>
+
+</main>
+
+
+<!-- =========================================================
+     FOOTER
+========================================================= -->
+
+<footer class="site-footer">
+
+    <div class="footer-grid">
+
+
+        <div class="footer-brand">
+
+            <div
+                class="brand"
+                style="margin-bottom:10px;"
+            >
+
+                <span class="pulse-dot"></span>
+
+                RELIEF RESOLVER
+
+            </div>
+
+            <p>
+                Connecting verified emergency needs
+                with organizations capable of providing relief.
+            </p>
+
+        </div>
+
+
+        <div class="footer-col">
+
+            <h4>
+                Get Help
+            </h4>
+
+            <a href="request.html">
+                Request Assistance
+            </a>
+
+            <a href="index.html">
+                Home
+            </a>
+
+        </div>
+
+
+        <div class="footer-col">
+
+            <h4>
+                Relief Partners
+            </h4>
+
+            <a href="ngo-register.html">
+                Join as NGO
+            </a>
+
+            <a href="ngo-login.html">
+                NGO Login
+            </a>
+
+        </div>
+
+
+        <div class="footer-col">
+
+            <h4>
+                Coordination
+            </h4>
+
+            <a href="login.html">
+                Login
+            </a>
+
+            <span>
+                Verified relief network
+            </span>
+
+        </div>
+
+    </div>
+
+
+    <div class="footer-bottom">
+
+        © 2026 Relief Resolver.
+        Not affiliated with any government emergency service.
+        Demo platform.
+
+    </div>
+
+</footer>
+
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+<script src="./js/ngo-register.js"></script>
+
+</body>
+
+</html>
