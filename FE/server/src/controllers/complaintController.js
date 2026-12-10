@@ -245,6 +245,7 @@ function calculateDistanceKm(lat1, lon1, lat2, lon2) {
 
 
 exports.forwardComplaint = async (req, res) => {
+    console.log("🔥 FORWARD COMPLAINT HANDLER STARTED 🔥", req.params.id);
     let claimedComplaintId = null;
 
     // Release the temporary lock when forwarding cannot proceed.
@@ -283,7 +284,7 @@ exports.forwardComplaint = async (req, res) => {
             {
                 $set: { forwardingStatus: "forwarding" }
             },
-            { new: true }
+            { returnDocument: "after" }
         );
 
         if (!complaint) {
@@ -318,15 +319,50 @@ exports.forwardComplaint = async (req, res) => {
             );
         }
 
-        // 3. Fetch the linked emergency request.
-        let linkedRequest = null;
+        
+// 3. Fetch the linked emergency request.
+// If the complaint has no request reference, find the
+// individual's active request with an assigned coordinating NGO.
 
-        if (complaint.request) {
-            linkedRequest = await Request.findById(complaint.request)
-                .select(
-                    "requestNumber location trackingNgoId trackingNgoName coordinationStatus"
-                );
-        }
+let linkedRequest = null;
+
+const requestFields =
+    "requestNumber location trackingNgoId trackingNgoName coordinationStatus individual";
+
+if (complaint.request) {
+    linkedRequest = await Request.findById(complaint.request)
+        .select(requestFields);
+}
+
+// Fallback for older complaints where request is null.
+if (!linkedRequest) {
+    linkedRequest = await Request.findOne({
+        individual: complaint.submittedBy,
+        trackingNgoId: { $ne: null },
+        coordinationStatus: { $in: ACTIVE_COORDINATION_STATUSES }
+    })
+        .select(requestFields)
+        .sort({ updatedAt: -1, createdAt: -1 });
+}
+
+// If no actively coordinated request exists, look for
+// the individual's latest request for location-based NGO selection.
+if (!linkedRequest) {
+    linkedRequest = await Request.findOne({
+        individual: complaint.submittedBy
+    })
+        .select(requestFields)
+        .sort({ updatedAt: -1, createdAt: -1 });
+}
+console.log("FORWARDING DEBUG:", {
+    complaintId: complaint._id,
+    submittedBy: complaint.submittedBy,
+    linkedRequestId: linkedRequest?._id,
+    requestNumber: linkedRequest?.requestNumber,
+    trackingNgoId: linkedRequest?.trackingNgoId,
+    trackingNgoName: linkedRequest?.trackingNgoName,
+    coordinationStatus: linkedRequest?.coordinationStatus
+});
 
         let selectedNGO = null;
         let forwardingMethod = null;
@@ -353,6 +389,37 @@ exports.forwardComplaint = async (req, res) => {
             Number(longitude) >= -180 &&
             Number(longitude) <= 180;
 
+
+console.log("\n========== COMPLAINT FORWARD DEBUG ==========");
+console.log("Complaint ID:", complaint._id);
+console.log("Submitted By:", complaint.submittedBy);
+
+console.log("Linked Request:", linkedRequest?._id);
+console.log("Request Individual:", linkedRequest?.individual);
+console.log("Tracking NGO ID:", linkedRequest?.trackingNgoId);
+console.log("Tracking NGO Name:", linkedRequest?.trackingNgoName);
+console.log("Coordination Status:", linkedRequest?.coordinationStatus);
+
+console.log("Request Location:", linkedRequest?.location);
+console.log("Resolved Latitude:", latitude);
+console.log("Resolved Longitude:", longitude);
+console.log("Has Coordinates:", hasCoordinates);
+
+console.log("Active Coordination Statuses:", ACTIVE_COORDINATION_STATUSES);
+console.log("=============================================\n");
+
+console.log("\n========== FORWARDING DIAGNOSTICS ==========");
+console.log("Complaint ID:", complaint._id);
+console.log("Individual ID:", complaint.submittedBy);
+console.log("Complaint Request ID:", complaint.request);
+console.log("Linked Request ID:", linkedRequest?._id);
+console.log("Request Individual:", linkedRequest?.individual);
+console.log("Tracking NGO ID:", linkedRequest?.trackingNgoId);
+console.log("Tracking NGO Name:", linkedRequest?.trackingNgoName);
+console.log("Coordination Status:", linkedRequest?.coordinationStatus);
+console.log("Request Location:", linkedRequest?.location);
+console.log("Individual Location:", individual.location);
+console.log("=============================================");
         // 4. Prefer an NGO actively coordinating the linked request.
         if (
             linkedRequest?.trackingNgoId &&
@@ -369,6 +436,7 @@ exports.forwardComplaint = async (req, res) => {
                 forwardingMethod = "active_coordinator";
             }
         }
+        console.log("Selected NGO:", selectedNGO);
 
         // 5. If no active coordinator exists, find a nearby eligible NGO.
         if (!selectedNGO) {
@@ -519,7 +587,7 @@ exports.forwardComplaint = async (req, res) => {
                     }
                 }
             },
-            { new: true }
+            { returnDocument: "after" }
         );
 
         // Release local reference; complaint is now forwarded.
